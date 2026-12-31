@@ -32,7 +32,7 @@ jobs:
           for f in .github/workflows/*.yml .github/workflows/*.yaml; do
             [ -e "$f" ] || continue
             b=$(basename "$f")
-            if [ "$b" != "bootstrap.yml" ] && [ "$b" != "render-frame.yml" ] && [ "$b" != "render-tes.yml" ] && [ "$b" != "render-tes-animasi.yml" ]; then
+            if [ "$b" != "bootstrap.yml" ] && [ "$b" != "render-tes.yml" ] && [ "$b" != "render-tes-animasi.yml" ]; then
               mv "$f" "./$b.txt"
               echo "Workflow dari paket diparkir sebagai $b.txt"
             fi
