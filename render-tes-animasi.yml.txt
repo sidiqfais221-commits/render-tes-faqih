@@ -1,0 +1,53 @@
+name: Tes render potongan 24 detik
+
+# Tes kecepatan render animasi asli (project Petir Catatumbo) di runner GitHub:
+# satu potongan 24 detik, frame genap 0..718 langkah 2 (360 frame), 1080x1920.
+# Jalan manual saja: tab Actions -> "Tes render potongan 24 detik" -> Run workflow.
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tes-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cek Chrome/Chromium runner
+        run: |
+          CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME_BIN" ]; then
+            echo "Chrome tidak ditemukan di runner, memasang Chromium..."
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq chromium || sudo apt-get install -y -qq chromium-browser
+            CHROME_BIN="$(command -v chromium || command -v chromium-browser)"
+          fi
+          echo "CHROME=$CHROME_BIN" >> "$GITHUB_ENV"
+          "$CHROME_BIN" --version
+          node --version
+          nproc
+          free -h | head -2
+
+      # Render potongan asli + ukur waktu total, startup, detik/frame murni.
+      # Ringkasan tampil di halaman run (Summary) dan tersimpan di hasil/.
+      - name: Tes render potongan 24 detik (360 frame)
+        run: node scripts/tes-render.mjs
+
+      - name: Upload frame tes + log waktu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-tes-potongan-24-detik
+          path: |
+            hasil/
+          retention-days: 3
+          if-no-files-found: warn
