@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Ekstrak paket tes 24 detik
+      - name: Ekstrak paket Danau Nyos revisi3
         run: |
           set -e
           rm -rf /tmp/paket
           mkdir -p /tmp/paket
-          unzip -o tes-potongan-24-detik.zip -d /tmp/paket
+          unzip -o danau-nyos-render-github-f4b5332e.zip -d /tmp/paket
           rm -rf /tmp/paket/__MACOSX
           src=/tmp/paket
           if [ ! -e "$src/.github" ] && [ ! -e "$src/film.json" ]; then
@@ -28,11 +28,11 @@ jobs:
           echo "Sumber ekstrak: $src"
           find "$src" -maxdepth 3 | sort
           cp -a "$src"/. .
-          rm -f tes-potongan-24-detik.zip
+          rm -f danau-nyos-render-github-f4b5332e.zip
           for f in .github/workflows/*.yml .github/workflows/*.yaml; do
             [ -e "$f" ] || continue
             b=$(basename "$f")
-            if [ "$b" != "bootstrap.yml" ] && [ "$b" != "render-tes.yml" ]; then
+            if [ "$b" != "bootstrap.yml" ] && [ "$b" != "render-frame.yml" ] && [ "$b" != "render-tes.yml" ] && [ "$b" != "render-tes-animasi.yml" ]; then
               mv "$f" "./$b.txt"
               echo "Workflow dari paket diparkir sebagai $b.txt"
             fi
@@ -45,5 +45,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git status --short
-          git commit -m "Ekstrak paket tes 24 detik"
+          git commit -m "Ekstrak paket Danau Nyos revisi3"
           git push origin HEAD:main
