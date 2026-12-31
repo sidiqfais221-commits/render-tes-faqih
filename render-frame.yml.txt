@@ -76,8 +76,10 @@ jobs:
         working-directory: ${{ inputs.project }}
         run: |
           echo "CHROME=$CHROME"
-          time node tools/render.mjs --rentang ${{ matrix.mulai }}-${{ matrix.akhir }} \
-            --langkah ${{ inputs.langkah }} --jendela ${{ inputs.jendela }}
+          FRAMES=$(python3 -c "print(','.join(str(f) for f in range(${{ matrix.mulai }}, ${{ matrix.akhir }}+1, ${{ inputs.langkah }})))")
+          echo "frame shard: $FRAMES" | head -c 300; echo
+          time node tools/render.mjs --cek "$FRAMES" --ukuran penuh \
+            --jendela ${{ inputs.jendela }} --ke frame
           ls frame/*.jpg | wc -l
       - name: Manifest SHA-256 shard
         working-directory: ${{ inputs.project }}
