@@ -1,0 +1,49 @@
+name: Bootstrap ekstrak paket
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ekstrak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak paket tes 24 detik
+        run: |
+          set -e
+          rm -rf /tmp/paket
+          mkdir -p /tmp/paket
+          unzip -o tes-potongan-24-detik.zip -d /tmp/paket
+          rm -rf /tmp/paket/__MACOSX
+          src=/tmp/paket
+          if [ ! -e "$src/.github" ] && [ ! -e "$src/film.json" ]; then
+            n=$(find /tmp/paket -mindepth 1 -maxdepth 1 -type d | wc -l)
+            if [ "$n" = "1" ]; then
+              src=$(find /tmp/paket -mindepth 1 -maxdepth 1 -type d)
+            fi
+          fi
+          echo "Sumber ekstrak: $src"
+          find "$src" -maxdepth 3 | sort
+          cp -a "$src"/. .
+          rm -f tes-potongan-24-detik.zip
+          for f in .github/workflows/*.yml .github/workflows/*.yaml; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f")
+            if [ "$b" != "bootstrap.yml" ] && [ "$b" != "render-tes.yml" ]; then
+              mv "$f" "./$b.txt"
+              echo "Workflow dari paket diparkir sebagai $b.txt"
+            fi
+          done
+          ls -la
+          ls -la .github/workflows
+      - name: Commit hasil ekstrak
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Ekstrak paket tes 24 detik"
+          git push origin HEAD:main
