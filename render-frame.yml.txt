@@ -1,0 +1,75 @@
+name: render-frame
+# Render frame Fakta Seru langkah 2 dibagi ke job matrix.
+# Project film (web/, tools/, film.json, qc.json) ada di folder project/ repo ini.
+# Mesin animation-2-5d tidak diubah; workflow hanya memanggil render.mjs
+# dengan --rentang/--langkah/--jendela yang memang disediakan mesin.
+on:
+  workflow_dispatch:
+    inputs:
+      total:
+        description: "Total frame film @30fps (film.json: total)"
+        required: true
+        default: "2244"
+      langkah:
+        description: "Langkah frame (2 = efektif 15fps)"
+        required: true
+        default: "2"
+      job:
+        description: "Jumlah job matrix paralel"
+        required: true
+        default: "8"
+      jendela:
+        description: "Chrome bersamaan per job (runner publik 4 CPU: coba 3)"
+        required: true
+        default: "3"
+      project:
+        description: "Folder project di repo"
+        required: true
+        default: "project"
+
+jobs:
+  bagi:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.bagi.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: bagi
+        run: |
+          echo "matrix=$(python3 scripts/bagi-rentang.py --total ${{ inputs.total }} --langkah ${{ inputs.langkah }} --job ${{ inputs.job }})" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: bagi
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.bagi.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Info runner
+        run: |
+          nproc; free -h; node --version; google-chrome --version || chromium --version
+      - name: Render rentang shard ${{ matrix.shard }}
+        working-directory: ${{ inputs.project }}
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          time node tools/render.mjs --rentang ${{ matrix.mulai }}-${{ matrix.akhir }} \
+            --langkah ${{ inputs.langkah }} --jendela ${{ inputs.jendela }}
+          ls frame/*.jpg | wc -l
+      - name: Manifest SHA-256 shard
+        working-directory: ${{ inputs.project }}
+        run: |
+          cd frame && sha256sum [0-9][0-9][0-9][0-9].jpg > manifest-sha256.txt
+          wc -l manifest-sha256.txt
+      - name: Unggah artifact frame shard ${{ matrix.shard }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: frame-shard-${{ matrix.shard }}
+          path: |
+            ${{ inputs.project }}/frame/*.jpg
+            ${{ inputs.project }}/frame/manifest-sha256.txt
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
