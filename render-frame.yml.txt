@@ -3,7 +3,7 @@ name: render-frame
 # Project film (web/, tools/, film.json, qc.json) ada di folder project/ repo ini.
 # Mesin animation-2-5d tidak diubah; workflow hanya memanggil render.mjs
 # dengan --rentang/--langkah/--jendela yang memang disediakan mesin.
-on:
+"on":
   workflow_dispatch:
     inputs:
       total:
@@ -27,6 +27,9 @@ on:
         required: true
         default: "project"
 
+permissions:
+  contents: read
+
 jobs:
   bagi:
     runs-on: ubuntu-latest
@@ -47,14 +50,32 @@ jobs:
       matrix: ${{ fromJSON(needs.bagi.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
-      - name: Info runner
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cek Chrome/Chromium runner
         run: |
-          nproc; free -h; node --version; google-chrome --version || chromium --version
+          CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$CHROME_BIN" ]; then
+            echo "Chrome tidak ditemukan di runner, memasang Chromium..."
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq chromium || sudo apt-get install -y -qq chromium-browser
+            CHROME_BIN="$(command -v chromium || command -v chromium-browser)"
+          fi
+          echo "CHROME=$CHROME_BIN" >> "$GITHUB_ENV"
+          "$CHROME_BIN" --version
+          node --version
+          nproc
+          free -h | head -2
+          ffmpeg -version | head -1 || echo "PERINGATAN: ffmpeg tidak ditemukan di runner"
+
       - name: Render rentang shard ${{ matrix.shard }}
         working-directory: ${{ inputs.project }}
-        env:
-          CHROME: /usr/bin/google-chrome
         run: |
+          echo "CHROME=$CHROME"
           time node tools/render.mjs --rentang ${{ matrix.mulai }}-${{ matrix.akhir }} \
             --langkah ${{ inputs.langkah }} --jendela ${{ inputs.jendela }}
           ls frame/*.jpg | wc -l
