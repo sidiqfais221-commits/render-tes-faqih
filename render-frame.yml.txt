@@ -1,15 +1,18 @@
 name: render-frame
 # Render frame Fakta Seru langkah 2 dibagi ke job matrix.
 # Project film (web/, tools/, film.json, qc.json) ada di folder project/ repo ini.
-# Mesin animation-2-5d tidak diubah; workflow hanya memanggil render.mjs
-# dengan --rentang/--langkah/--jendela yang memang disediakan mesin.
+# Mesin animation-2-5d tidak diubah; workflow memanggil render.mjs mode --cek
+# (pola tes Catatumbo yang sukses). JANGAN ganti ke --rentang: mode itu
+# memeriksa ffmpeg di awal dan mati exit 1, padahal runner ubuntu-latest
+# tidak memasang ffmpeg (run 52986130059 + 52989829293 gagal <1 detik/shard).
+# Mode --cek melewati gerbang ffmpeg dan gerbang low-poly render penuh.
 "on":
   workflow_dispatch:
     inputs:
       total:
         description: "Total frame film @30fps (film.json: total)"
         required: true
-        default: "2244"
+        default: "2431"
       langkah:
         description: "Langkah frame (2 = efektif 15fps)"
         required: true
@@ -72,15 +75,43 @@ jobs:
           free -h | head -2
           ffmpeg -version | head -1 || echo "PERINGATAN: ffmpeg tidak ditemukan di runner"
 
+      - name: Preflight diagnostik
+        working-directory: ${{ inputs.project }}
+        run: |
+          {
+            echo "## Preflight shard ${{ matrix.shard }}"
+            echo '```'
+            echo "CHROME=$CHROME"; "$CHROME" --version || true
+            node --version; python3 --version; nproc; free -h | head -2
+            ffmpeg -version 2>/dev/null | head -1 || echo "ffmpeg: TIDAK ADA di runner (mode --cek tidak membutuhkannya)"
+            node tools/render.mjs --chrome || true
+            python3 -c "import json; f=json.load(open('film.json')); print('film:', f['nama'], 'total', f['total'])"
+            ls tools web | head -20
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Render rentang shard ${{ matrix.shard }}
         working-directory: ${{ inputs.project }}
         run: |
           echo "CHROME=$CHROME"
           FRAMES=$(python3 -c "print(','.join(str(f) for f in range(${{ matrix.mulai }}, ${{ matrix.akhir }}+1, ${{ inputs.langkah }})))")
           echo "frame shard: $FRAMES" | head -c 300; echo
+          set +e
           time node tools/render.mjs --cek "$FRAMES" --ukuran penuh \
-            --jendela ${{ inputs.jendela }} --ke frame
-          ls frame/*.jpg | wc -l
+            --jendela ${{ inputs.jendela }} --ke frame 2>&1 | tee ../render-shard-${{ matrix.shard }}.log
+          kode=${PIPESTATUS[0]}
+          set -e
+          echo "exit render: $kode"
+          ls frame/*.jpg 2>/dev/null | wc -l || true
+          if [ "$kode" != "0" ]; then
+            {
+              echo "## Render shard ${{ matrix.shard }} GAGAL exit $kode"
+              echo '```'
+              tail -60 ../render-shard-${{ matrix.shard }}.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$kode"
+          fi
       - name: Manifest SHA-256 shard
         working-directory: ${{ inputs.project }}
         run: |
@@ -96,3 +127,11 @@ jobs:
           compression-level: 0
           retention-days: 3
           if-no-files-found: error
+      - name: Unggah log render shard ${{ matrix.shard }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-shard-${{ matrix.shard }}
+          path: render-shard-${{ matrix.shard }}.log
+          retention-days: 3
+          if-no-files-found: warn

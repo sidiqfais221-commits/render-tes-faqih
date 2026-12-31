@@ -1,20 +1,27 @@
-// world.js Danau Nyos: 18 set background berganti per beat + papan badge.
-// Basis pola Catatumbo, mesin tidak diubah. Elemen khas besar di atas/tepi
-// frame supaya tidak tertutup host (tengah) dan subtitle (bawah).
+// world.js Mary Celeste: 18 background berganti tiap shot + thumbnail + badge.
+// Mesin tidak diubah. Animasi objek lewat tiap() dengan waktu absolut s.t;
+// T = detik mulai tiap shot (ditulis ulang buat-story.py dari timing.json).
 import { alat, muatTekstur } from './world-tools.js';
 export { muatTekstur };
+const T = [0,3.7,7.22,12.64,15.88,21.64,23.84,29.15,32.97,37.57,42.27,46.24,50.67,55.7,60.66,66.94,72.77,76.38,81.04]; // TIMING
 
 export function bangun(scene) {
   const A = alat(scene);
   latar(A);
-  papanAngka(A, 'signKamerun', 'KAMERUN', '#14532d', '#fff3d6');
-  papanAngka(A, 'sign208', '±208 M\nDALAMNYA', '#2c3e5e', '#ffd92e');
-  papanAngka(A, 'sign1986', '21 AGUSTUS\n1986', '#4a3a52', '#ffffff');
-  papanAngka(A, 'signLimnik', 'ERUPSI\nLIMNIK', '#17365e', '#7ee2ff');
-  papanAngka(A, 'signKorban', '>1.700\nKORBAN', '#3c3c4a', '#e8e2d4');
-  papanAngka(A, 'sign2001', 'SEJAK\n2001', '#14532d', '#ffffff');
-  papanAngka(A, 'signPipa', 'PIPA ±200 M', '#2c3e5e', '#7ee2ff');
-  papanAngka(A, 'signCO2', 'CO2', '#3a2a10', '#ffd92e');
+  papanAngka(A, 'signTanggal', 'DEC 4\n1872', '#17365e', '#ffd92e');
+  papanAngka(A, 'signSepuluh', '10 PEOPLE\nGONE', '#3c1420', '#ffffff');
+  papanAngka(A, 'signSekoci', 'LIFEBOAT\nMISSING', '#3c1420', '#ffd92e');
+  papanAngka(A, 'signTong', '1,701\nBARRELS', '#2c2410', '#ffd92e');
+  papanAngka(A, 'signBekal', '6 MONTHS\nOF SUPPLIES', '#14532d', '#ffffff');
+  papanAngka(A, 'signLog', 'NOV 25\nLAST ENTRY', '#2c3e5e', '#ffffff');
+  papanAngka(A, 'signSembilan', '9 DAYS\nLATER', '#17365e', '#7ee2ff');
+  papanAngka(A, 'signTeori', 'THEORY\nONLY', '#7a1010', '#ffffff');
+  papanAngka(A, 'signSeaworthy', 'SEAWORTHY', '#17365e', '#7ee2ff');
+  papanAngka(A, 'signNoAnswer', 'NO\nANSWER', '#23232e', '#cfe0f7');
+  papanAngka(A, 'signNoEvidence', 'NO EVIDENCE\nOF FOUL PLAY', '#2e2a3a', '#e8e2d4');
+  papanAngka(A, 'signMitos', 'MYTH IS NOT\nEVIDENCE', '#3a2a10', '#ffd92e');
+  papanAngka(A, 'signPompa', 'PUMP\nDISASSEMBLED', '#17365e', '#ffd92e');
+  papanAngka(A, 'signNever', 'NEVER HEARD\nFROM AGAIN', '#3c1420', '#ffffff');
   return A.selesai();
 }
 
@@ -23,259 +30,632 @@ function papanAngka(A, nama, teks, latar, warna) {
   const g = pr(nama);
   for (const sx of [-1, 1]) add(cy(0.07, 0.09, 3.6), S('kayu', '#6e4a2a', 0.9), sx * 1.15, 0.1, 0, g);
   add(bx(3.3, 1.7, 0.14, 2, 0.04), S('', latar, 0.7), 0, 2.15, 0, g);
-  const muka = add(pl(3.15, 1.55), papan(teks, 1024, 512, latar, warna, 150, { tepi: warna }), 0, 2.15, 0.09, g);
+  const muka = add(pl(3.15, 1.55), papan(teks, 1024, 512, latar, warna, 148, { tepi: warna }), 0, 2.15, 0.09, g);
   muka.castShadow = false;
   gab(g);
 }
 
 function latar(A) {
-  const { S, add, bx, cy, sp, tor, gab, G, pr, papan, pl, rnd } = A;
+  const { S, add, bx, cy, sp, tor, gab, G, pr, papan, pl, rnd, tiap, THREE } = A;
   const K = (g, w, h, d, m, x, y, z, r) => add(bx(w, h, d, 2, 0.03), m, x, y, z, g, r);
-  const bola = (g, m, x, y, z, sx, sy, sz) => { const q = add(sp(1, 28), m, x, y, z, g); q.scale.set(sx, sy, sz); q.castShadow = false; return q; };
-  const danau = (g, warna = '#14365e', kilau = 16) => {
-    const m = K(g, 170, 0.12, 115, S('', warna, 0.14, { m: 0.1 }), 0, -0.61, -58); m.castShadow = false; m.material.userData.lantai = 1;
-    for (let i = 0; i < kilau; i++) bola(g, S('', '#cfe8ff', 0.35, { tr: 0.5, em: '#9fd0ee', ei: 0.35 }), -26 + rnd(i, 5) * 52, -0.52, -7 - rnd(i, 6) * 34, 0.9 + rnd(i, 7) * 1.6, 0.06, 0.2);
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) bola(g, S('', '#eaf7ff', 0.4, { tr: 0.55 }), -9 + i * 3 + (r % 2), -0.52, -6.2 - r * 2.4, 0.85, 0.06, 0.2);
-    for (let i = 0; i < 14; i++) { const q = add(tor(0.55 + rnd(i, 8) * 1.1, 0.035, Math.PI * 2, 40), S('', '#bfe0f7', 0.4, { tr: 0.5, em: '#7fb6d9', ei: 0.4 }), -14 + rnd(i, 9) * 28, -0.5, -6.5 - rnd(i, 10) * 20, g, [Math.PI / 2, 0, 0]); q.scale.y = 0.42; q.castShadow = false; }
+  const bola = (g, m, x, y, z, sx, sy, sz, r) => { const q = add(sp(1, 28), m, x, y, z, g, r); q.scale.set(sx, sy, sz); q.castShadow = false; return q; };
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const prog = (s, i) => clamp01((s.t - T[i]) / Math.max(0.1, T[i + 1] - T[i]));
+  const unik = (c, op = 1, em) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85,
+    transparent: op < 1, opacity: op, depthWrite: op >= 1, ...(em ? { emissive: em, emissiveIntensity: 0.7 } : {}) });
+  const tali = (g, a, b, r = 0.03, c = '#2a2118') => {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d);
+    const q = add(cy(r, r, l, 10), S('', c, 0.9), (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, g);
+    q.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...d).normalize());
+    q.castShadow = false; return q;
   };
-  const dek = (g, tex = 'kayu', warna = '#5e4a38', garis = '#ffd92e') => {
-    K(g, 36, 0.24, 14.5, S(tex, warna, 0.85), 0, 0, 2.6);
+  const laut = (g, warna = '#10283e', kilau = 18) => {
+    const m = K(g, 170, 0.12, 115, S('', warna, 0.16, { m: 0.1 }), 0, -0.61, -58);
+    m.castShadow = false; m.material.userData.lantai = 1;
+    for (let i = 0; i < kilau; i++)
+      bola(g, S('', '#cfe8ff', 0.35, { tr: 0.42, em: '#8fb8dd', ei: 0.35 }),
+        -24 + rnd(i, 5) * 48, -0.52, -7 - rnd(i, 6) * 32, 0.9 + rnd(i, 7) * 1.7, 0.06, 0.2);
+    for (let i = 0; i < 12; i++) {
+      const q = add(tor(0.55 + rnd(i, 8) * 1.1, 0.035, Math.PI * 2, 40),
+        S('', '#bfe0f7', 0.4, { tr: 0.42, em: '#7fb6d9', ei: 0.35 }),
+        -13 + rnd(i, 9) * 26, -0.5, -6.5 - rnd(i, 10) * 20, g, [Math.PI / 2, 0, 0]);
+      q.scale.y = 0.42; q.castShadow = false;
+    }
+  };
+  const dek = (g, warna = '#6e4f30', garis = '#ffd92e') => {
+    K(g, 36, 0.24, 14.5, S('kayu', warna, 0.85), 0, 0, 2.6);
     K(g, 36, 0.05, 0.3, S('', garis, 0.65), 0, 0.145, -4.15);
-    for (let i = 0; tex === 'kayu' && i < 5; i++) K(g, 36, 0.03, 0.12, S('', '#2c3540', 0.8), 0, 0.135, -2.6 + i * 2.2);
+    for (let i = 0; i < 5; i++) K(g, 36, 0.03, 0.12, S('', '#33241a', 0.85), 0, 0.135, -2.6 + i * 2.2);
   };
-  const gunung = (g, x, z, s, warna = '#2e4a5e') => {
-    const q = add(cy(0.15, s, s * 1.05, 48), S('kulit', warna, 0.95, { ns: 1.6 }), x, s * 0.5 - 0.7, z, g); q.scale.z = 0.55; q.castShadow = false;
-    for (let i = 0; i < 7; i++) { const t = i / 7, a = (i * 2.4) % 6.28;
-      bola(g, S('rumput', warna, 0.95, { ns: 1.8 }), x + Math.cos(a) * s * (0.75 - t * 0.55), s * t * 0.82 - 0.4, z + Math.sin(a) * s * 0.3, s * 0.22, s * 0.16, s * 0.14); }
-  };
-  const bibirKawah = (g, warna = '#2c4a3e') => {
-    gunung(g, -16, -42, 15, warna); gunung(g, 16, -44, 16, warna); gunung(g, -7, -54, 18, warna); gunung(g, 8, -56, 17, warna);
-    for (const [x, z, s] of [[-9, -16, 5], [9.5, -15, 5.5], [-13, -24, 7], [13, -26, 7]])
-      bola(g, S('', warna, 0.95), x, -0.6, z, s, s * 0.34, s * 0.55);
-  };
-  const awanGelap = (g, warna = '#2c3550', n = 6) => { for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) {
-    bola(g, S('', warna, 1, { tr: 0.55 + j * 0.12 }), -20 + i * 8 + (rnd(i * 4 + j, 3) - 0.5) * 6, 10 + j * 0.9 + rnd(i, 4) * 3, -34 - rnd(i, 5) * 18, 3.2 + rnd(i * 4 + j, 6) * 3.4, 1.1 + j * 0.25, 2.2);
-    bola(g, S('', '#8ea6d9', 1, { tr: 0.35 }), -18 + i * 8 + j, 11.6 + j * 0.7, -40 - rnd(i, 8) * 12, 2.6, 0.7, 1.8); } };
-  const bintang = (g, n = 42) => { for (let i = 0; i < n; i++) bola(g, S('', '#ffffff', 0.3, { em: '#ffffff', ei: 1.6 }), -30 + rnd(i, 11) * 60, 7 + rnd(i, 12) * 11, -52 - rnd(i, 13) * 16, 0.14, 0.14, 0.14); };
-  const bulan = (g, x = 11, y = 11.5, z = -46, r = 1.45) => { // revisi3: cakram bulan + halo cahaya berlapis
+  const bulan = (g, x = 8, y = 11, z = -46, r = 1.5) => {
     bola(g, S('', '#cfe0ff', 1, { tr: 0.07, em: '#a8c4ff', ei: 0.5 }), x, y, z - 0.6, r * 2.5, r * 2.5, 0.3);
     bola(g, S('', '#e8f0ff', 1, { tr: 0.12, em: '#cfe0ff', ei: 0.6 }), x, y, z - 0.3, r * 1.7, r * 1.7, 0.3);
     bola(g, S('', '#fff6d8', 0.4, { em: '#ffeeb8', ei: 1.15 }), x, y, z, r, r, 0.32);
-    bola(g, S('', '#e6d9b4', 0.7, { tr: 0.55 }), x - r * 0.32, y + r * 0.26, z + 0.3, r * 0.2, r * 0.2, 0.12);
-    bola(g, S('', '#e6d9b4', 0.7, { tr: 0.45 }), x + r * 0.3, y - r * 0.34, z + 0.3, r * 0.14, r * 0.14, 0.12); };
-  const pohonTepi = (g) => { for (const [x, z, s] of [[-4.6, -5.5, 1.1], [4.8, -5.2, 1.0], [-5.6, -2.5, 0.85], [5.8, -2.2, 0.9]]) A.pohon(x, z, s, Math.round(x * 10 + z), g); };
-  const rimPohon = (g) => { for (const [x, z, s2] of [[-4.6,-5.5,1.1],[4.8,-5.2,1.0],[-5.6,-2.5,0.85],[5.8,-2.2,0.9]])
-    for (let i=0;i<7;i++){ const a=-0.9+i*0.3;
-      bola(g, S('', '#a8c8ff', 0.6, { tr: 0.55, em: '#7fb6ff', ei: 0.9 }),
-        x + Math.sin(a)*1.05*s2, (3.1+Math.cos(a)*0.75)*s2, z-0.55, 0.34*s2, 0.5*s2, 0.3); } };
-  const kabut = (g, y = 0.35, z0 = -13, n = 9, op = 0.5, warna = '#dfe9f2') => {
-    for (let i = 0; i < n * 3; i++)
-      bola(g, S('', warna, 1, { tr: op * (0.28 + rnd(i, 25) * 0.38) }), -17 + (i % (n + 2)) * 3.4 + (rnd(i, 21) - 0.5) * 3, y + rnd(i, 22) * 0.9, z0 - rnd(i, 23) * 10, 2.2 + rnd(i, 24) * 3.2, 0.42 + rnd(i, 26) * 0.4, 1.5);
+    bola(g, S('', '#e6d9b4', 0.7, { tr: 0.5 }), x - r * 0.32, y + r * 0.26, z + 0.3, r * 0.2, r * 0.2, 0.12);
   };
-  const gelembung = (g, x, y0, z, n = 16, rMax = 0.42, tinggi = 5.5, warna = '#bfe9ff') => {
-    for (let i = 0; i < n; i++) {
-      const r = 0.14 + rnd(i, 31) * rMax;
-      bola(g, S('', warna, 0.25, { tr: 0.45, em: '#9fd0ee', ei: 0.5 }),
-        x + (rnd(i, 32) - 0.5) * 2.6, y0 + (i / n) * tinggi + rnd(i, 33) * 0.4, z + (rnd(i, 34) - 0.5) * 1.2, r, r, r);
-    }
+  const bintang = (g, n = 36) => { for (let i = 0; i < n; i++)
+    bola(g, S('', '#ffffff', 0.3, { em: '#ffffff', ei: 1.5 }), -28 + rnd(i, 11) * 56, 7 + rnd(i, 12) * 11, -52 - rnd(i, 13) * 14, 0.13, 0.13, 0.13); };
+  const kabut = (g, y = 0.4, z0 = -12, n = 20, op = 0.16) => {
+    const lap = G(0, 0, 0, g);
+    for (let i = 0; i < n; i++)
+      bola(lap, S('', '#dbe7f5', 1, { tr: op * (0.6 + rnd(i, 25) * 0.7) }),
+        -16 + rnd(i, 21) * 32, y + rnd(i, 22) * 1.1, z0 - rnd(i, 23) * 14,
+        2.4 + rnd(i, 24) * 3.2, 0.4 + rnd(i, 26) * 0.4, 1.5);
+    tiap(s => { lap.position.x = Math.sin(s.t * 0.11) * 1.6; });
+    return lap;
   };
-  const penampang = (g, dalam = 7.5, airWarna = '#1a5a8a') => {
-    const tanah = K(g, 170, 0.12, 115, S('soil', '#6e5a42', 0.95, { ns: 2.0 }), 0, -0.61, -58);
-    tanah.castShadow = false; tanah.material.userData.lantai = 1;
-    for (const sx of [-1, 1]) {
-      K(g, 15, dalam + 2.5, 3.2, S('soil', '#7a5f3e', 0.95, { ns: 2.2 }), sx * 10.5, (dalam + 2.5) / 2 - 2.2, -19);
-      K(g, 15, 1.1, 3.3, S('', '#4a3826', 0.95), sx * 10.5, 2.2, -19);
-      K(g, 15, 1.1, 3.3, S('', '#8a6c48', 0.95), sx * 10.5, 4.6, -19);
-      bola(g, S('', '#3f7350', 0.95), sx * 9, dalam + 0.1, -19, 6.5, 1.1, 2.2);
-    }
-    const air = K(g, 7.2, dalam, 3.0, S('', airWarna, 0.3, { tr: 0.82, em: '#2a7ab0', ei: 0.25 }), 0, dalam / 2 - 1.4, -19);
-    air.castShadow = false;
-    bola(g, S('', '#cfe8ff', 0.4, { tr: 0.6 }), 0, dalam - 1.35, -17.4, 3.7, 0.28, 1.2);
-    dek(g, 'tanah', '#7a6248', '#e8dcc4');
-  };
-  const rumah = (g, x, z, s = 1, nyala = true, warna = '#8a6a4a') => {
-    const q = G(x, 0, z, g); q.scale.setScalar(s); q.rotation.y = x > 0 ? -0.35 : 0.35;
-    K(q, 2.6, 1.9, 2.2, S('kayu', warna, 0.9), 0, 0.95, 0);
-    const atap = add(cy(0.02, 2.1, 1.3, 28), S('', '#5e4630', 0.9), 0, 2.55, 0, q, [0, Math.PI / 4, 0]); atap.scale.z = 0.8;
-    const jendela = nyala ? S('', '#ffd98a', 0.35, { em: '#ffb84a', ei: 2.0 }) : S('', '#2c3540', 0.7);
-    K(q, 0.62, 0.62, 0.08, jendela, -0.65, 1.1, 1.12);
-    K(q, 0.62, 0.62, 0.08, jendela, 0.65, 1.1, 1.12);
-    K(q, 0.7, 1.3, 0.08, S('', '#4a3826', 0.9), 0, 0.65, 1.12);
-    gab(q);
-  };
-  const kalender = (g, x, z, skala, atas, bawah, warnaAtas = '#c8433c') => {
-    const q = G(x, 0.95, z, g); q.scale.setScalar(skala); q.rotation.y = x > 0 ? -0.3 : 0.3;
-    K(q, 3.6, 4.4, 0.26, S('', '#f2ecd8', 0.85), 0, 2.6, 0); K(q, 3.6, 1.0, 0.3, S('', warnaAtas, 0.65), 0, 4.3, 0);
-    add(pl(3.4, 0.85), papan(atas, 1024, 256, warnaAtas, '#ffffff', 140), 0, 4.3, 0.17, q);
-    add(pl(3.2, 2.4), papan(bawah, 768, 576, '#f2ecd8', '#4a3a52', 185), 0, 2.2, 0.16, q);
-    for (const sx of [-1.4, 1.4]) add(cy(0.07, 0.09, 2.8), S('', '#39424b', 0.5, { m: 0.4 }), sx, 0.0, 0, q);
-    gab(q);
-  };
-  const panah = (g, x, y, z, ry, warna = '#7ee2ff', rz = 0) => {
-    const q = G(x, y, z, g); q.rotation.y = ry; q.rotation.z = rz;
-    add(cy(0.16, 0.16, 2.6), S('', warna, 0.35, { em: warna, ei: 0.9 }), 0, 0, 0, q, [0, 0, Math.PI / 2]);
-    const ujung = add(cy(0.02, 0.55, 1.1, 32), S('', warna, 0.35, { em: warna, ei: 0.9 }), 1.8, 0, 0, q, [0, 0, -Math.PI / 2]); ujung.castShadow = false;
-    gab(q);
-  };
-  const papanTeks = (g, x, y, z, skala, teks, latar, warna, ry = 0) => {
+  const papanTeks = (g, x, y, z, skala, teks, bg, fg, ry = 0, px = 165) => {
     const q = G(x, y, z, g); q.scale.setScalar(skala); q.rotation.y = ry;
-    K(q, 4.4, 1.9, 0.16, S('', latar, 0.7), 0, 0, 0);
-    const muka = add(pl(4.25, 1.75), papan(teks, 1024, 440, latar, warna, 165, { tepi: warna }), 0, 0, 0.1, q);
-    muka.castShadow = false; gab(q);
+    K(q, 4.4, 1.9, 0.16, S('', bg, 0.7), 0, 0, 0);
+    const muka = add(pl(4.25, 1.75), papan(teks, 1024, 440, bg, fg, px, { tepi: fg }), 0, 0, 0.1, q);
+    muka.castShadow = false; gab(q); return q;
+  };
+  const rodaKemudi = (g, x, y, z, r = 0.85) => {
+    const q = G(x, y, z, g);
+    add(tor(r, r * 0.09, Math.PI * 2, 48), S('kayu', '#7a4a22', 0.8), 0, 0, 0, q);
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      add(cy(r * 0.055, r * 0.055, r * 2.25, 10), S('kayu', '#8a5a2c', 0.8), 0, 0, 0, q, [0, 0, a]);
+      bola(q, S('', '#c9973f', 0.45, { m: 0.5 }), Math.cos(a + Math.PI / 2) * r * 1.13, Math.sin(a + Math.PI / 2) * r * 1.13, 0, r * 0.11, r * 0.11, r * 0.11);
+    }
+    add(cy(r * 0.22, r * 0.22, r * 0.3, 24), S('', '#4a2f16', 0.8), 0, 0, 0, q, [Math.PI / 2, 0, 0]);
+    return q;
+  };
+  const kapal = (g, x, y, z, sk = 1, o = {}) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk); if (o.ry) q.rotation.y = o.ry;
+    const lambung = o.gelap ? '#241a20' : '#3a2a24', trim = o.gelap ? '#5a4632' : '#c9973f';
+    K(q, 7.6, 1.25, 1.7, S('kayu', lambung, 0.85), 0, 0.75, 0);
+    K(q, 7.9, 0.34, 1.85, S('kayu', '#5e3d24', 0.85), 0, 1.5, 0);
+    K(q, 7.9, 0.16, 1.9, S('', trim, 0.6), 0, 1.18, 0);
+    K(q, 1.9, 1.15, 1.5, S('kayu', lambung, 0.85), 4.35, 0.95, 0, [0, 0, -0.32]);
+    K(q, 1.5, 1.5, 1.75, S('kayu', lambung, 0.85), -4.15, 1.15, 0, [0, 0, 0.18]);
+    K(q, 1.9, 0.95, 1.55, S('kayu', '#6e4a2c', 0.85), -3.15, 2.05, 0);
+    for (let i = 0; i < 4; i++)
+      K(q, 0.34, 0.42, 0.08, S('', o.lampu ? '#ffd98a' : '#16222e', 0.4, o.lampu ? { em: '#ffb84a', ei: 1.8 } : {}), -3.8 + i * 0.45, 2.1, 0.8);
+    for (let i = 0; i < 6; i++) bola(q, S('', '#0e141c', 0.5), -2.6 + i * 1.05, 0.82, 0.87, 0.17, 0.17, 0.06);
+    tali(q, [4.6, 1.7, 0], [6.6, 3.1, 0], 0.09, '#5e3d24');
+    const layar = [];
+    const tiang = (mx, mh) => {
+      add(cy(0.09, 0.14, mh, 16), S('kayu', '#5e3d24', 0.85), mx, 1.6 + mh / 2, 0, q);
+      for (const [fy, lw, lh] of [[0.86, 2.5, 1.55], [0.62, 2.05, 1.35], [0.4, 1.55, 1.1]]) {
+        const yy = 1.6 + mh * fy;
+        add(cy(0.05, 0.05, lw + 0.5, 12), S('kayu', '#6e4a2c', 0.85), mx, yy + lh / 2, 0, q, [0, 0, Math.PI / 2]);
+        const s = K(q, lw, lh, 0.13, S('', o.layar || '#e9e2cf', 0.92, { ds: 1 }), mx + 0.1, yy - lh / 2 + lh * 0.52, 0.16, [0.04, 0, 0.015]);
+        K(q, lw * 0.96, 0.07, 0.16, S('', '#cfc3a4', 0.92), mx + 0.1, yy - lh / 2 + lh * 0.52, 0.17);
+        s.userData.sk0 = [1, 1, 1]; layar.push(s);
+      }
+      tali(q, [mx, 1.6 + mh, 0], [mx - 2.6, 1.8, 0.8], 0.022);
+      tali(q, [mx, 1.6 + mh, 0], [mx + 2.6, 1.8, 0.8], 0.022);
+      tali(q, [mx, 1.6 + mh * 0.7, 0], [mx - 2.2, 1.8, -0.8], 0.02);
+      tali(q, [mx, 1.6 + mh * 0.7, 0], [mx + 2.2, 1.8, -0.8], 0.02);
+    };
+    tiang(1.55, 7.4); tiang(-1.7, 6.7);
+    const seg = add(cy(0.03, 1.35, 3.6, 28), S('', o.layar || '#e9e2cf', 0.92, { ds: 1 }), 3.9, 4.4, 0.1, q, [0, 0, -0.5]);
+    seg.scale.z = 0.14; seg.userData.sk0 = [1, 1, 0.14]; layar.push(seg);
+    const seg2 = add(cy(0.03, 1.15, 3.4, 28), S('', o.layar || '#e9e2cf', 0.92, { ds: 1 }), -3.4, 4.6, 0.1, q, [0, 0, 0.42]);
+    seg2.scale.z = 0.14; seg2.userData.sk0 = [1, 1, 0.14]; layar.push(seg2);
+    tali(q, [1.55, 9.0, 0], [6.6, 3.1, 0], 0.022); tali(q, [-1.7, 8.3, 0], [1.55, 9.0, 0], 0.022);
+    tali(q, [-1.7, 8.3, 0], [-4.8, 2.2, 0], 0.022);
+    const roda = rodaKemudi(q, -2.05, 2.35, 0.95, 0.72);
+    K(q, 0.22, 0.85, 0.22, S('kayu', '#4a2f16', 0.85), -2.05, 1.85, 0.8);
+    bola(q, S('', '#ffd98a', 0.35, { em: '#ffb84a', ei: 2.0 }), -4.75, 2.6, 0, 0.2, 0.26, 0.2);
+    add(cy(0.03, 0.03, 0.8, 10), S('', '#2a2118', 0.8), -4.75, 3.1, 0, q);
+    for (let i = 0; i < 7; i++)
+      bola(q, S('', '#eaf7ff', 0.4, { tr: 0.55 }), 4.2 + rnd(i, 3) * 1.8, 0.06, (rnd(i, 4) - 0.5) * 1.7, 0.55, 0.1, 0.4);
+    return { g: q, roda, layar };
+  };
+  const goyangKapal = (k, s, amp = 1) => {
+    k.g.position.y = (k.y0 ?? (k.y0 = k.g.position.y)) + Math.sin(s.t * 0.85) * 0.13 * amp;
+    k.g.rotation.z = Math.sin(s.t * 0.62 + 1) * 0.022 * amp;
+    k.roda.rotation.z = s.t * 0.55;
+    k.layar.forEach((l, i) => { const sk = l.userData.sk0;
+      l.scale.set(sk[0] * (1 + Math.sin(s.t * 2.1 + i * 1.3) * 0.045), sk[1], sk[2] * (1 + Math.sin(s.t * 1.7 + i) * 0.16)); });
+  };
+  const tong = (g, x, y, z, sk = 1, label) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk);
+    add(cy(0.52, 0.52, 1.25, 28), S('kayu', '#8a5f34', 0.88), 0, 0.63, 0, q);
+    bola(q, S('kayu', '#96683a', 0.88), 0, 0.63, 0, 0.56, 0.62, 0.56);
+    for (const yy of [0.18, 0.63, 1.08]) add(tor(0.545, 0.035, Math.PI * 2, 40), S('', '#3a3f47', 0.45, { m: 0.6 }), 0, yy, 0, q, [Math.PI / 2, 0, 0]);
+    if (label) { const m = add(pl(0.78, 0.4), papan(label, 512, 256, '#e8dcc0', '#5e2a16', 92), 0, 0.66, 0.57, q); m.castShadow = false; }
+    return q;
+  };
+  const peti = (g, x, y, z, sk = 1, ry = 0) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk); q.rotation.y = ry;
+    K(q, 1.15, 1.0, 1.15, S('kayu', '#9a713f', 0.9), 0, 0.5, 0);
+    for (const yy of [0.12, 0.88]) K(q, 1.22, 0.13, 1.22, S('kayu', '#6e4a2c', 0.9), 0, yy, 0);
+    K(q, 0.14, 1.02, 1.22, S('kayu', '#6e4a2c', 0.9), 0, 0.5, 0);
+    return q;
+  };
+  const karung = (g, x, y, z, sk = 1) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk);
+    bola(q, S('', '#b49a6a', 0.95), 0, 0.55, 0, 0.62, 0.58, 0.55);
+    add(cy(0.16, 0.3, 0.35, 18), S('', '#9a7f52', 0.95), 0, 1.18, 0, q);
+    add(tor(0.2, 0.035, Math.PI * 2, 28), S('', '#6e5636', 0.9), 0, 1.05, 0, q, [Math.PI / 2, 0, 0]);
+    return q;
+  };
+  const lentera = (g, x, y, z, sk = 1) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk);
+    tali(q, [0, 1.5, 0], [0, 0.32, 0], 0.025, '#1c1b20');
+    add(cy(0.3, 0.36, 0.14, 20), S('', '#2c2f36', 0.5, { m: 0.5 }), 0, 0.3, 0, q);
+    bola(q, S('', '#ffd98a', 0.3, { em: '#ffb84a', ei: 2.2, tr: 0.92 }), 0, 0, 0, 0.24, 0.3, 0.24);
+    add(cy(0.36, 0.3, 0.14, 20), S('', '#2c2f36', 0.5, { m: 0.5 }), 0, -0.32, 0, q);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4;
+      add(cy(0.025, 0.025, 0.62, 8), S('', '#2c2f36', 0.5), Math.cos(a) * 0.3, 0, Math.sin(a) * 0.3, q); }
+    return q;
+  };
+  const ruangan = (g, o = {}) => {
+    const dinding = o.dinding || '#5e4630', lantaiW = o.lantai || '#6e4f30';
+    K(g, 30, 13, 0.5, S('kayu', dinding, 0.92), 0, 4.4, -15);
+    for (const sx of [-1, 1]) {
+      K(g, 0.5, 13, 22, S('kayu', dinding, 0.92), sx * 8.6, 4.4, -5);
+      for (let i = 0; i < 4; i++) K(g, 0.34, 10, 0.34, S('kayu', '#43301e', 0.9), sx * 8.2, 3.6, -12 + i * 4.6);
+    }
+    const lt = K(g, 30, 0.24, 24, S('kayu', lantaiW, 0.88), 0, -0.02, -3);
+    lt.material.userData.lantai = 1;
+    for (let i = 0; i < 6; i++) K(g, 30, 0.03, 0.12, S('', '#33241a', 0.85), 0, 0.12, -12 + i * 3.4);
+    for (let i = 0; i < 4; i++) K(g, 18, 0.42, 0.5, S('kayu', '#43301e', 0.9), 0, 7.6, -13 + i * 4.4);
+    for (let i = 0; i < 7; i++) K(g, 0.3, 9.5, 0.24, S('kayu', '#4e3822', 0.9), -7.5 + i * 2.5, 3.6, -14.65);
+    if (o.jendela !== false) for (const wx of (o.jendelaX || [-4.6, 4.6])) {
+      K(g, 1.7, 2.1, 0.18, S('kayu', '#43301e', 0.9), wx, 4.6, -14.68);
+      K(g, 1.42, 1.82, 0.1, S('', o.jendelaWarna || '#9fc4e8', 0.3, { em: o.jendelaWarna || '#7fb6d9', ei: 0.75 }), wx, 4.6, -14.6);
+      K(g, 0.1, 1.82, 0.12, S('kayu', '#43301e', 0.9), wx, 4.6, -14.55);
+      K(g, 1.42, 0.1, 0.12, S('kayu', '#43301e', 0.9), wx, 4.6, -14.55);
+    }
+  };
+  const meja = (g, x, y, z, sk = 1, ry = 0) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk); q.rotation.y = ry;
+    K(q, 3.2, 0.22, 1.7, S('kayu', '#7a5230', 0.85), 0, 1.32, 0);
+    for (const [lx, lz] of [[-1.4, -0.65], [1.4, -0.65], [-1.4, 0.65], [1.4, 0.65]])
+      add(cy(0.11, 0.13, 1.3, 14), S('kayu', '#5e3d24', 0.88), lx, 0.65, lz, q);
+    K(q, 2.9, 0.14, 1.4, S('kayu', '#5e3d24', 0.88), 0, 0.28, 0);
+    return q;
+  };
+  const kursiKayu = (g, x, y, z, sk = 1, ry = 0) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk); q.rotation.y = ry;
+    K(q, 0.85, 0.13, 0.8, S('kayu', '#7a5230', 0.88), 0, 0.85, 0);
+    K(q, 0.85, 1.15, 0.13, S('kayu', '#6e4a2c', 0.88), 0, 1.55, -0.36);
+    for (const [lx, lz] of [[-0.34, -0.3], [0.34, -0.3], [-0.34, 0.3], [0.34, 0.3]])
+      add(cy(0.06, 0.07, 0.85, 10), S('kayu', '#5e3d24', 0.88), lx, 0.42, lz, q);
+    return q;
+  };
+  const siluet = (g, x, y, z, sk = 1, op = 0.5) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk);
+    const m = unik('#8fb0d8', op, '#3a5a86');
+    const badan = add(cy(0.3, 0.42, 1.35, 24), m, 0, 0.85, 0, q);
+    const bahu = add(sp(0.42, 24), m, 0, 1.52, 0, q); bahu.scale.set(1.15, 0.62, 0.8);
+    const kepala = add(sp(0.27, 24), m, 0, 1.98, 0, q);
+    badan.castShadow = bahu.castShadow = kepala.castShadow = false;
+    q.userData.mat = m;
+    return q;
+  };
+  const sekoci = (g, x, y, z, sk = 1) => {
+    const q = G(x, y, z, g); q.scale.setScalar(sk);
+    K(q, 3.4, 0.75, 1.25, S('kayu', '#7a5230', 0.88), 0, 0.45, 0);
+    K(q, 1.1, 0.65, 1.1, S('kayu', '#7a5230', 0.88), 2.0, 0.62, 0, [0, 0, -0.35]);
+    K(q, 1.1, 0.65, 1.1, S('kayu', '#7a5230', 0.88), -2.0, 0.62, 0, [0, 0, 0.35]);
+    K(q, 3.7, 0.16, 1.42, S('kayu', '#96683a', 0.88), 0, 0.88, 0);
+    for (const bx2 of [-1.1, 0, 1.1]) K(q, 0.4, 0.12, 1.15, S('kayu', '#b49a6a', 0.9), bx2, 0.8, 0);
+    tali(q, [-0.6, 0.85, 0.5], [-1.9, 0.25, 1.15], 0.05, '#8a5f34');
+    tali(q, [0.6, 0.85, -0.5], [1.9, 0.25, -1.15], 0.05, '#8a5f34');
+    return q;
   };
 
-  { const g = pr('setDanauMalamKabut'); danau(g, '#1d4676', 28); dek(g, 'rumput', '#5c9068', '#9fc4e8'); bibirKawah(g, '#3f6a4e');
-    // revisi3: kabut tipis melayang di atas danau tenang, air tetap terlihat
-    for (let i = 0; i < 22; i++) bola(g, S('', '#dbe7f5', 1, { tr: 0.13 + rnd(i, 43) * 0.12 }), -16 + rnd(i, 44) * 32, 0.55 + rnd(i, 45) * 0.75, -13 - rnd(i, 46) * 17, 2.6 + rnd(i, 47) * 2.6, 0.3, 1.3);
-    awanGelap(g, '#33415f', 5); bintang(g, 34); bulan(g, 8.5, 14.5, -52, 1.25); pohonTepi(g); rimPohon(g); gab(g); }
-  { const g = pr('setDanauSenja'); danau(g, '#2a4a72', 18); dek(g, 'kayu', '#7a5c40', '#ffb070'); bibirKawah(g, '#3c4a3a');
-    bola(g, S('', '#ffb070', 0.4, { em: '#ff9a4a', ei: 1.7 }), -9, 6.8, -54, 3.4, 3.4, 0.8);
-    papanTeks(g, -0.95, 2.6, -7.2, 0.55, 'LIKE &\nSUBSCRIBE', '#c81e1e', '#ffffff', 0.3);
-    gelembung(g, 3.6, -0.2, -10, 12, 0.3, 3.6);
-    awanGelap(g, '#4a4668', 5); pohonTepi(g); gab(g); }
-  { const g = pr('setPetaKamerun');
-    const peta = K(g, 150, 0.1, 120, S('', '#7fb6d9', 0.7), 0, -0.62, -55); peta.castShadow = false;
-    for (let i = -6; i <= 6; i++) { K(g, 0.3, 0.05, 110, S('', '#2f6f9e', 0.7), i * 7, -0.54, -55); K(g, 140, 0.05, 0.3, S('', '#2f6f9e', 0.7), 0, -0.54, -12 - (i + 6) * 6); }
-    bola(g, S('', '#e8cf8a', 0.9), 0, -0.56, -30, 11, 0.24, 13); bola(g, S('', '#4a9e52', 0.9), 0, -0.46, -30, 9.4, 0.24, 11.4);
-    bola(g, S('', '#4a9e52', 0.9), 1.5, -0.46, -44, 5.5, 0.24, 8);
-    bola(g, S('', '#2a7ab0', 0.5), -5.2, -0.38, -23, 2.6, 0.2, 2.2);
-    const pin = G(-5.2, 0, -23, g); bola(pin, S('', '#e02a1e', 0.4, { em: '#e02a1e', ei: 0.6 }), 0, 3.8, 0, 1.3, 1.3, 1.3);
-    add(cy(0.05, 0.85, 2.6, 32), S('', '#e02a1e', 0.45), 0, 1.8, 0, pin);
-    bola(pin, S('', '#ffffff', 0.5), 0, 3.8, 1.1, 0.5, 0.5, 0.3); gab(pin);
-    papanTeks(g, 1.7, 2.9, -9.5, 0.66, 'KAMERUN', '#14532d', '#fff3d6', -0.25);
-    dek(g, 'paving', '#b8ac96', '#5e4630'); gab(g); }
-  { const g = pr('setPenampangKawah'); penampang(g, 7.5);
-    add(cy(0.09, 0.09, 7.6), S('', '#ffd92e', 0.35, { em: '#ffd92e', ei: 0.9 }), 4.6, 2.4, -17.2, g);
-    for (let i = 0; i <= 7; i++) K(g, i % 2 ? 0.55 : 0.95, 0.09, 0.09, S('', '#ffd92e', 0.4), 4.6, -1.2 + i * 1.05, -17.2);
-    panah(g, 4.6, -0.6, -17.0, 0, '#ffd92e', -Math.PI / 2);
-    gelembung(g, -1.2, -0.8, -17.6, 10, 0.3, 4.5);
-    gab(g); }
-  { const g = pr('setMagmaCO2'); penampang(g, 6.2, '#173f66');
-    bola(g, S('', '#ff6a1e', 0.5, { em: '#ff5a12', ei: 1.8 }), 0, -1.15, -17.9, 6.4, 1.5, 1.6);
-    bola(g, S('', '#ffb92e', 0.5, { em: '#ffb92e', ei: 1.6 }), -1.5, -0.75, -17.6, 3.2, 0.9, 1.2);
-    for (const x of [-2.2, 0, 2.2]) K(g, 0.34, 3.4, 0.3, S('', '#3a2c20', 0.95), x, -0.2, -17.6, [0, 0, x * 0.06]);
-    gelembung(g, 0, -0.6, -17.3, 22, 0.38, 5.2, '#ffe9a8');
-    gab(g); }
-  { const g = pr('setBotolSoda'); penampang(g, 6.2);
-    gelembung(g, -1.4, -0.8, -17.6, 18, 0.34, 4.6);
-    const botol = G(-1.95, 0.1, -8.0, g); botol.rotation.y = 0.3; botol.scale.setScalar(0.72);
-    const badan = add(cy(1.05, 1.15, 4.6, 40), S('', '#7ee2a8', 0.25, { tr: 0.55, em: '#3f9e6a', ei: 0.35 }), 0, 2.3, 0, botol); badan.castShadow = false;
-    add(cy(0.34, 1.0, 1.1, 40), S('', '#7ee2a8', 0.25, { tr: 0.55 }), 0, 5.1, 0, botol);
-    add(cy(0.42, 0.42, 0.55, 32), S('', '#e02a1e', 0.5), 0, 5.9, 0, botol);
-    K(botol, 1.9, 1.5, 0.08, S('', '#ffffff', 0.6), 0, 2.5, 1.12);
-    add(pl(1.8, 1.4), papan('SODA', 640, 512, '#ffffff', '#14532d', 190), 0, 2.5, 1.18, botol);
-    for (let i = 0; i < 16; i++) bola(botol, S('', '#eaf7ff', 0.3, { tr: 0.5 }), (rnd(i, 41) - 0.5) * 1.5, 0.5 + rnd(i, 42) * 3.8, 0.75, 0.13, 0.13, 0.13);
-    gab(botol); gab(g); }
-  { const g = pr('setDanauSiangKalender'); danau(g, '#2a6a9e', 24); dek(g, 'rumput', '#4a7a52', '#ffd92e'); bibirKawah(g, '#3f7350');
-    bola(g, S('', '#fff2c8', 0.45, { em: '#ffe9a8', ei: 1.4 }), 11, 11.5, -52, 2.6, 2.6, 0.8);
-    kalender(g, 1.3, -7.6, 0.46, 'TAHUN', '1980→', '#2456a8');
-    bola(g, S('', '#173f66', 0.6, { tr: 0.75 }), -3.5, -0.42, -14, 5.5, 0.35, 3.2);
-    gelembung(g, -3.5, -0.2, -13, 14, 0.3, 2.2);
-    pohonTepi(g); gab(g); }
-  { const g = pr('setDanauMalamBerbusa'); danau(g, '#1a4470', 18); dek(g, 'tanah', '#4e4638', '#cfe0f7'); bibirKawah(g, '#24382e');
-    for (let i = 0; i < 26; i++) bola(g, S('', '#f2f7fb', 0.55, { tr: 0.8 }), -11 + rnd(i, 51) * 22, -0.44, -8 - rnd(i, 52) * 16, 0.7 + rnd(i, 53) * 1.3, 0.22, 0.7);
-    kabut(g, 0.5, -12, 10, 0.6); awanGelap(g, '#232c46', 6); bintang(g, 26); bulan(g, -12, 12, -50); pohonTepi(g); rimPohon(g); gab(g); }
-  { const g = pr('setPenampangGelembung'); penampang(g, 7.5, '#1a6a9e');
-    gelembung(g, 0, -1.0, -17.4, 42, 0.62, 7.0);
-    for (let i = 0; i < 14; i++) bola(g, S('', '#f2f7fb', 0.55, { tr: 0.85 }), -3 + rnd(i, 61) * 6, 6.1 + rnd(i, 62) * 0.7, -17.6, 0.8 + rnd(i, 63), 0.4, 0.8);
-    panah(g, -4.4, 3.2, -16.8, 0, '#7ee2ff', Math.PI / 2);
-    gab(g); }
-  { const g = pr('setLerengTanya'); danau(g, '#1a4470', 12); dek(g, 'tanah', '#6e5a42', '#e8dcc4');
-    gunung(g, -15, -38, 16, '#3c4f4a'); gunung(g, 15, -40, 17, '#36483f'); gunung(g, 0, -54, 19, '#2e4038');
-    papanTeks(g, -2.1, 4.4, -12, 0.66, 'LONGSOR\n?', '#3c4a66', '#ffd92e', 0.3);
-    papanTeks(g, 0, 6.2, -13.5, 0.66, 'GEMPA\n?', '#3c4a66', '#ffd92e', 0);
-    papanTeks(g, 2.1, 4.4, -12, 0.66, 'HUJAN\n?', '#3c4a66', '#ffd92e', -0.3);
-    for (let i = 0; i < 8; i++) bola(g, S('', '#8a7a62', 0.95), -5.5 + rnd(i, 71) * 2.5, 0.2 + rnd(i, 72) * 1.4, -9 - rnd(i, 73) * 3, 0.5, 0.45, 0.5);
-    bintang(g, 30); bulan(g, 12, 12, -50); gab(g); }
-  { const g = pr('setDesaMalam');
-    const tanah = K(g, 170, 0.12, 115, S('soil', '#3c4a3a', 0.95, { ns: 2.0 }), 0, -0.61, -58);
-    tanah.castShadow = false; tanah.material.userData.lantai = 1;
-    dek(g, 'tanah', '#5e5240', '#e8dcc4');
-    rumah(g, -5.2, -12, 1.25, true); rumah(g, 5.4, -12.5, 1.35, true); rumah(g, -8.5, -19, 1.5, true);
-    rumah(g, 8.8, -20, 1.6, true); rumah(g, 0, -26, 1.8, true);
-    kabut(g, 0.15, -10, 9, 0.32);
-    gunung(g, -17, -46, 15, '#24382e'); gunung(g, 17, -48, 16, '#203228');
-    bintang(g, 44); bulan(g, 11, 12, -50); pohonTepi(g); rimPohon(g); gab(g); }
-  { const g = pr('setLembahKabut');
-    const tanah = K(g, 170, 0.12, 115, S('soil', '#42503c', 0.95, { ns: 2.0 }), 0, -0.61, -58);
-    tanah.castShadow = false; tanah.material.userData.lantai = 1;
-    dek(g, 'tanah', '#5e5240', '#e8dcc4');
-    bola(g, S('', '#3c5a44', 0.95), -13, -0.6, -22, 10, 4.6, 9); bola(g, S('', '#35503e', 0.95), 13, -0.6, -22, 10, 4.2, 9);
-    bola(g, S('', '#2e4636', 0.95), -15, -0.6, -38, 12, 6, 10); bola(g, S('', '#2e4636', 0.95), 15, -0.6, -38, 12, 5.6, 10);
-    // revisi3: sungai berkelok bersegmen, tepi pasir/batu, riak + pantulan bulan (bukan pita biru datar)
-    for (let i = 0; i < 26; i++) { const t = i / 25, z = -6 - t * 42, x = Math.sin(t * 5.4) * 2.6, dx = Math.cos(t * 5.4) * 2.6 * 5.4 / 42;
-      const seg = K(g, 3.1 - t * 0.7, 0.09, 2.15, S('', i % 2 ? '#2f86bc' : '#2673a8', 0.22, { m: 0.12, em: '#1d5a86', ei: 0.35 }), x, -0.5, z, [0, Math.atan(dx), 0]); seg.castShadow = false;
-      for (const sx of [-1, 1]) bola(g, S('', '#9a8a6a', 0.95), x + sx * (1.75 - t * 0.35), -0.54, z + (rnd(i, 95 + sx) - 0.5) * 1.2, 0.38, 0.2, 0.55);
-      bola(g, S('', '#eaf7ff', 0.4, { tr: 0.5, em: '#bfe0f7', ei: 0.5 }), x + (rnd(i, 97) - 0.5) * 1.6, -0.42, z, 0.85, 0.05, 0.16);
-      if (i % 2 === 0) { const r = add(tor(0.5 + rnd(i, 98) * 0.55, 0.035, Math.PI * 2, 40), S('', '#cfe8ff', 0.4, { tr: 0.55, em: '#9fd0ee', ei: 0.5 }), x + (rnd(i, 99) - 0.5) * 1.4, -0.41, z, g, [Math.PI / 2, 0, 0]); r.scale.y = 0.45; r.castShadow = false; }
-      bola(g, S('', '#fff3cf', 0.35, { tr: 0.3, em: '#ffe9a8', ei: 0.7 }), x - 0.7, -0.42, z, 0.28, 0.05, 0.7); }
-    rumah(g, -4.2, -21, 1.5, true); rumah(g, 4.4, -23, 1.6, true); rumah(g, -1.5, -29, 1.8, true);
-    rumah(g, 3.2, -32, 1.9, true); rumah(g, -5.5, -34, 2.0, true);
-    // kabut tipis awal saja; dinding kabut yang menelan ada di prop kabutDepanS12 (bergerak dari story)
-    for (let i = 0; i < 14; i++) bola(g, S('', '#dbe7f5', 1, { tr: 0.12 }), -13 + rnd(i, 27) * 26, 0.4 + rnd(i, 28) * 0.6, -14 - rnd(i, 29) * 18, 2.8, 0.4, 1.6);
-    pohonTepi(g); rimPohon(g);
-    bintang(g, 36); bulan(g, -11, 12, -50); gab(g); }
-  { const g = pr('kabutDepanS12'); // revisi3: dinding kabut di depan, digeser story maju menelan rumah bertahap
-    for (let lapis = 0; lapis < 4; lapis++) for (let i = 0; i < 26; i++) {
-      const x = -13 + (i % 13) * 2.15 + (rnd(i + lapis * 31, 61) - 0.5) * 1.8;
-      const y = 0.35 + Math.floor(i / 13) * 1.35 + lapis * 0.32 + rnd(i + lapis * 31, 62) * 0.8;
-      bola(g, S('', lapis === 0 ? '#eef4fb' : '#dbe7f5', 1, { tr: 0.62 - lapis * 0.1 }),
-        x, y, -lapis * 2.1 + (rnd(i + lapis * 31, 63) - 0.5) * 1.4, 2.5 + rnd(i + lapis * 31, 64) * 1.6, 1.05 + rnd(i + lapis * 31, 65) * 0.6, 1.9); }
-    for (let i = 0; i < 18; i++) bola(g, S('', '#f4f8fc', 1, { tr: 0.5 }), -12 + i * 1.4 + (rnd(i, 66) - 0.5), 0.22 + rnd(i, 67) * 0.4, 0.9 + rnd(i, 68) * 0.8, 1.9, 0.55, 1.5);
-    gab(g); }
-  { const g = pr('setPetaDesa');
-    const peta = K(g, 150, 0.1, 120, S('', '#5e7a52', 0.85), 0, -0.62, -55); peta.castShadow = false;
-    const sungai = K(g, 2.6, 0.08, 52, S('', '#2a7ab0', 0.5), 0, -0.52, -30, [0, 0.12, 0]); sungai.castShadow = false;
-    for (let i = 0; i < 9; i++) bola(g, S('', '#f2f7fb', 0.6, { tr: 0.75 }), Math.sin(i * 0.7) * 1.6, -0.4, -10 - i * 4.2, 1.7, 0.3, 1.1);
-    rumah(g, -3.6, -15, 1.0, true); rumah(g, 3.8, -22, 1.1, true); rumah(g, -3.8, -30, 1.25, true);
-    papanTeks(g, -2.6, 3.2, -12.5, 0.78, 'NYOS', '#14532d', '#fff3d6', 0.3);
-    papanTeks(g, 2.3, 3.7, -19, 0.78, 'SUBUM', '#14532d', '#fff3d6', -0.3);
-    papanTeks(g, -2.3, 4.5, -26, 0.84, 'CHA', '#14532d', '#fff3d6', 0.3);
-    dek(g, 'rumput', '#5e7a52', '#ffd92e'); gab(g); }
-  { const g = pr('setDesaLampuPadam');
-    const tanah = K(g, 170, 0.12, 115, S('soil', '#2e3a30', 0.95, { ns: 2.0 }), 0, -0.61, -58);
-    tanah.castShadow = false; tanah.material.userData.lantai = 1;
-    dek(g, 'tanah', '#4e4638', '#8a7a62');
-    rumah(g, -6, -16, 1.4, false, '#5e4a38'); rumah(g, 6.2, -17, 1.5, false, '#5e4a38');
-    rumah(g, -9.5, -25, 1.7, false, '#54422f'); rumah(g, 9.8, -26, 1.8, true, '#5e4a38');
-    rumah(g, 0, -32, 2.0, false, '#4e3c2a');
-    kabut(g, 0.3, -12, 10, 0.5);
-    gunung(g, -17, -48, 15, '#1e2c24'); gunung(g, 17, -50, 16, '#1a2820');
-    bintang(g, 30); bulan(g, 0, 12.5, -52); gab(g); }
-  { const g = pr('setRakitPipa'); danau(g, '#2a6a9e', 22); dek(g, 'kayu', '#8a6238', '#ffd92e'); bibirKawah(g, '#3f7350');
-    bola(g, S('', '#fff2c8', 0.45, { em: '#ffe9a8', ei: 1.4 }), -11, 11.5, -52, 2.6, 2.6, 0.8);
-    const rakit = G(2.35, -0.35, -13.5, g); rakit.scale.setScalar(0.9);
-    for (let i = -2; i <= 2; i++) add(cy(0.32, 0.32, 6.4), S('kayu', '#8a5a34', 0.85), i * 0.72, 0.25, 0, rakit, [Math.PI / 2, 0, 0]);
-    add(cy(0.3, 0.3, 3.4), S('', '#c8d2dc', 0.35, { m: 0.55 }), 0, 1.9, 0, rakit);
-    add(cy(0.55, 0.3, 0.8, 32), S('', '#e8b23a', 0.45, { m: 0.3 }), 0, 3.9, 0, rakit);
-    for (let i = 0; i < 22; i++) {
-      const a = rnd(i, 81) * Math.PI * 2, r = rnd(i, 82) * 1.5;
-      bola(rakit, S('', '#f2f7fb', 0.5, { tr: 0.7 }), Math.cos(a) * r, 4.3 + rnd(i, 83) * 2.4 - r * 0.8, Math.sin(a) * r, 0.34, 0.5, 0.34);
+  // S1 Atlantik malam kabut, kapal masuk, roda sendiri
+  { const g = pr('setAtlantikKabut'); laut(g, '#0e2438', 22); dek(g, '#4e3822', '#8a6c48');
+    bintang(g, 40); bulan(g, 7.5, 12.5, -48, 1.6); kabut(g, 0.35, -10, 26, 0.2);
+    const k = kapal(g, -5.4, -0.35, -16.5, 0.88, { gelap: true, lampu: true });
+    tiap(s => { if (!g.visible) return; const u = prog(s, 0);
+      k.g.position.x = -5.4 + u * 6.9; goyangKapal(k, s, 1); });
+  }
+  // S2 dek Dei Gratia senja, papan CTA, kapal kosong kanan
+  { const g = pr('setDekDeiGratia'); laut(g, '#274a66', 16); dek(g, '#7a5636', '#ffb070');
+    bola(g, S('', '#ffb070', 0.4, { em: '#ff9a4a', ei: 1.6 }), -10, 6.5, -52, 3.2, 3.2, 0.8);
+    for (let i = 0; i < 7; i++) add(cy(0.06, 0.07, 1.15, 10), S('kayu', '#5e3d24', 0.88), 1.2 + i * 0.85, 0.68, -4.3, g);
+    tali(g, [1.2, 1.28, -4.3], [6.3, 1.28, -4.3], 0.055, '#6e4a2c');
+    add(cy(0.13, 0.18, 9.5, 16), S('kayu', '#5e3d24', 0.88), 5.8, 4.7, -7.5, g);
+    tali(g, [5.8, 9.2, -7.5], [1.4, 1.3, -4.3], 0.025); tali(g, [5.8, 9.2, -7.5], [8.2, 1.3, -6], 0.025);
+    const k = kapal(g, 3.4, -0.3, -19, 0.78, { lampu: true });
+    papanTeks(g, -1.3, 3.7, -9.5, 0.5, 'LIKE &\nSUBSCRIBE', '#c81e1e', '#ffffff', 0.28);
+    const hati = bola(g, S('', '#ff4a6a', 0.4, { em: '#ff2a4a', ei: 1.4 }), -2.9, 5.4, -8, 0.42, 0.42, 0.2);
+    tiap(s => { if (!g.visible) return; goyangKapal(k, s, 0.8);
+      const p = 1 + Math.sin(s.t * 4.2) * 0.16; hati.scale.set(0.42 * p, 0.42 * p, 0.2); });
+  }
+  // S3 peta Atlantik tua, Azores, rute menyala
+  { const g = pr('setPetaAzores');
+    const peta = K(g, 150, 0.1, 120, S('', '#b39668', 0.92), 0, -0.62, -55); peta.castShadow = false;
+    peta.material.userData.lantai = 1;
+    for (let i = -6; i <= 6; i++) { K(g, 0.22, 0.05, 110, S('', '#a8895c', 0.9), i * 7, -0.54, -55);
+      K(g, 140, 0.05, 0.22, S('', '#a8895c', 0.9), 0, -0.54, -12 - (i + 6) * 6); }
+    bola(g, S('', '#4a86b8', 0.7), -13, -0.5, -34, 10, 0.22, 16);
+    bola(g, S('', '#4a86b8', 0.7), 14, -0.5, -30, 8, 0.22, 13);
+    for (const [x, z, s] of [[-3.4, -17, 1.5], [-1.2, -19.5, 1.9], [1.4, -18, 1.4], [3.2, -21, 1.7], [0.2, -23.5, 1.3]]) {
+      bola(g, S('', '#e8cf8a', 0.92), x, -0.48, z, s, 0.3, s * 0.72);
+      bola(g, S('', '#3f6e3a', 0.92), x, -0.28, z, s * 0.78, 0.52, s * 0.55);
     }
-    bola(rakit, S('', '#eaf7ff', 0.5, { tr: 0.6 }), 0, 0.35, 0, 2.6, 0.3, 2.2);
-    gab(rakit); pohonTepi(g); gab(g); }
-  { const g = pr('setPenampangPipa'); penampang(g, 7.5);
-    add(cy(0.42, 0.42, 9.6, 36), S('', '#c8d2dc', 0.3, { m: 0.55, tr: 0.88 }), 2.6, 2.6, -17.8, g);
-    gelembung(g, 2.6, -1.6, -17.5, 26, 0.26, 8.2);
-    for (let i = 0; i < 16; i++) bola(g, S('', '#f2f7fb', 0.5, { tr: 0.7 }), 2.6 + (rnd(i, 91) - 0.5) * 2.4, 7.6 + rnd(i, 92) * 1.6, -17.8, 0.4, 0.55, 0.4);
-    panah(g, -3.6, 3.4, -16.8, 0, '#7ee2ff', Math.PI / 2);
-    gab(g); }
-  { const g = pr('setPosPantau'); danau(g, '#2a5a86', 24); dek(g, 'paving', '#a89a82', '#ffd92e'); bibirKawah(g, '#3a5a44');
-    bola(g, S('', '#ffd9a6', 0.45, { em: '#ffb070', ei: 1.4 }), 11, 8.5, -54, 3.0, 3.0, 0.8);
-    const pos = G(2.75, 0, -10.5, g); pos.scale.setScalar(0.9); pos.rotation.y = -0.35;
-    K(pos, 3.6, 2.7, 3.0, S('kayu', '#a8743f', 0.9), 0, 1.35, 0);
-    const atap = add(cy(0.02, 3.0, 1.5, 28), S('', '#5e4630', 0.9), 0, 3.45, 0, pos, [0, Math.PI / 4, 0]); atap.scale.z = 0.85;
-    K(pos, 2.5, 1.6, 0.1, S('', '#10202e', 0.4, { em: '#1a4a66', ei: 0.7 }), 0, 1.7, 1.56);
-    for (let i = 0; i < 6; i++) K(pos, 0.3, 0.35 + i * 0.16, 0.06, S('', '#7ee2a8', 0.4, { em: '#7ee2a8', ei: 1.0 }), -0.95 + i * 0.38, 1.25 + i * 0.08, 1.64);
-    add(cy(0.05, 0.05, 3.6), S('', '#39424b', 0.5, { m: 0.4 }), 1.5, 4.6, 0, pos);
-    bola(pos, S('', '#e02a1e', 0.4, { em: '#e02a1e', ei: 1.6 }), 1.5, 6.5, 0, 0.2, 0.2, 0.2);
-    gab(pos); pohonTepi(g); gab(g); }
-  { const g = pr('setThumbNyos'); danau(g, '#1d4676', 28); dek(g, 'rumput', '#5c9068', '#9fc4e8'); bibirKawah(g, '#3f6a4e');
-    for (let i = 0; i < 20; i++) { const t = i / 19;
-      bola(g, S('', '#dbe7f5', 1, { tr: 0.14 + t * 0.16 }), -9 + t * 18 + (rnd(i, 37) - 0.5) * 3, 0.4 + rnd(i, 38) * 0.7, -8 - t * 10, 2.7, 0.42, 1.5); }
-    awanGelap(g, '#33415f', 5); bintang(g, 36); bulan(g, 9, 11, -50, 1.15); pohonTepi(g); rimPohon(g); gab(g); }
-  { const g = pr('setDanauPagiCallback'); danau(g, '#2a5a86', 26); dek(g, 'rumput', '#4a6a4e', '#ffe4bf'); bibirKawah(g, '#3a5a44');
-    bola(g, S('', '#ffd9a6', 0.45, { em: '#ffb070', ei: 1.5 }), 0, 7.5, -56, 3.4, 3.4, 0.8);
-    kabut(g, 0.3, -12, 8, 0.38, '#f2e2cc');
-    pohonTepi(g); gab(g); }
+    papanTeks(g, -2.3, 2.5, -13.5, 0.5, 'AZORES', '#5e4630', '#fff3d6', 0.3);
+    const pin = G(3.6, 0, -15.5, g);
+    bola(pin, S('', '#e02a1e', 0.4, { em: '#e02a1e', ei: 0.7 }), 0, 2.9, 0, 0.8, 0.8, 0.8);
+    add(cy(0.04, 0.7, 2.4, 28), S('', '#e02a1e', 0.45), 0, 1.6, 0, pin);
+    bola(pin, S('', '#ffffff', 0.5), 0, 2.9, 0.68, 0.32, 0.32, 0.2);
+    const rute = [];
+    for (let i = 0; i < 9; i++) {
+      const u = i / 8, x = -1.2 + u * 4.8, z = -19.5 + u * 4 + Math.sin(u * 3.1) * 0.8;
+      rute.push(bola(g, S('', '#ffd92e', 0.35, { em: '#ffb92e', ei: 1.5 }), x, -0.22, z, 0.44, 0.2, 0.44));
+    }
+    const k1 = kapal(g, -4.6, -0.5, -24, 0.34, {}); const k2 = kapal(g, 5.4, -0.5, -20, 0.3, { gelap: true });
+    dek(g, '#8a6c48', '#5e4630');
+    tiap(s => { if (!g.visible) return; const u = prog(s, 2);
+      rute.forEach((r, i) => { const on = u * 9 > i; const p = on ? 1 + Math.sin(s.t * 5 + i) * 0.25 : 0.12;
+        r.scale.set(0.44 * p, 0.2, 0.44 * p); });
+      pin.position.y = Math.abs(Math.sin(s.t * 2.2)) * 0.35;
+      goyangKapal(k1, s, 0.5); goyangKapal(k2, s, 0.5); });
+  }
+  // S4 laut kelabu, kapal utuh berlayar
+  { const g = pr('setLautKelabu'); laut(g, '#33566e', 24); dek(g, '#5e4a38', '#cfe0f7');
+    for (let i = 0; i < 7; i++) bola(g, S('', '#8a99a8', 1, { tr: 0.5 }), -20 + i * 6.5, 11 + (i % 3), -44, 4.4, 1.3, 2.2);
+    const k = kapal(g, 0.9, -0.35, -16.5, 1.0, {});
+    kabut(g, 0.3, -11, 12, 0.1);
+    tiap(s => { if (!g.visible) return; k.g.position.x = 0.9 + Math.sin(s.t * 0.22) * 0.7; goyangKapal(k, s, 1.1); });
+  }
+  // S5 kabin kapten, 10 siluet memudar, jam berhenti
+  { const g = pr('setKabinSepuluh'); ruangan(g, { dinding: '#54402c' });
+    meja(g, 0, 0.1, -10.5, 1.15);
+    const sils = [];
+    for (let i = 0; i < 10; i++) {
+      const x = -3.6 + i * 0.8, z = -9.3 - (i % 2) * 0.9;
+      kursiKayu(g, x, 0.1, z - 0.55, 0.92, 0.12 * ((i % 3) - 1));
+      sils.push(siluet(g, x, 0.1, z, i === 2 ? 0.55 : 0.98, 0.55));
+    }
+    const jam = G(0, 5.9, -14.55, g);
+    add(cy(1.05, 1.05, 0.18, 40), S('kayu', '#43301e', 0.88), 0, 0, 0, jam, [Math.PI / 2, 0, 0]);
+    add(cy(0.92, 0.92, 0.2, 40), S('', '#f2ecd8', 0.8), 0, 0, 0.02, jam, [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6;
+      bola(jam, S('', '#43301e', 0.8), Math.sin(a) * 0.76, Math.cos(a) * 0.76, 0.14, 0.055, 0.055, 0.04); }
+    const jarum = G(0, 0, 0.16, jam);
+    K(jarum, 0.07, 0.78, 0.04, S('', '#a01818', 0.6), 0, 0.32, 0);
+    const jarum2 = G(0, 0, 0.15, jam); jarum2.rotation.z = -2.1;
+    K(jarum2, 0.1, 0.58, 0.04, S('', '#23232e', 0.6), 0, 0.24, 0);
+    const lent = lentera(g, -3.4, 4.6, -9, 1.1);
+    tiap(s => { if (!g.visible) return; const u = prog(s, 4);
+      sils.forEach((q, i) => { const f = clamp01((u * 11 - i) / 1.4);
+        q.userData.mat.opacity = 0.55 * (1 - f); q.position.y = 0.1 + f * 0.35; });
+      jarum.rotation.z = -(Math.min(u, 0.82) * 14);
+      lent.rotation.z = Math.sin(s.t * 1.6) * 0.14; });
+  }
+  // S6 davit sekoci kosong
+  { const g = pr('setDavitKosong'); laut(g, '#1d3d56', 20); dek(g, '#5e4630', '#cfe0f7');
+    K(g, 1.1, 7.5, 15, S('kayu', '#5e4232', 0.88), 5.6, 3.2, -11);
+    K(g, 1.25, 0.5, 15, S('', '#c9973f', 0.6), 5.6, 6.6, -11);
+    for (let i = 0; i < 5; i++) bola(g, S('', '#0e141c', 0.5), 5.0, 4.6, -15.5 + i * 2.4, 0.09, 0.34, 0.34);
+    const taliAyun = [];
+    for (const dz of [-13.2, -8.8]) {
+      tali(g, [5.4, 6.9, dz], [3.4, 7.6, dz], 0.13, '#2c2f36');
+      tali(g, [3.4, 7.6, dz], [2.9, 6.7, dz], 0.11, '#2c2f36');
+      add(cy(0.3, 0.3, 0.22, 24), S('', '#4a4f58', 0.4, { m: 0.65 }), 2.9, 6.55, dz, g, [0, 0, Math.PI / 2]);
+      const ayun = G(2.9, 6.5, dz, g);
+      tali(ayun, [0, 0, 0], [0.12, -2.6, 0], 0.04, '#b49a6a');
+      tali(ayun, [0.12, -2.6, 0], [0.3, -3.5, 0.14], 0.035, '#b49a6a');
+      add(tor(0.17, 0.04, Math.PI * 1.5, 28), S('', '#8a8f98', 0.35, { m: 0.7 }), 0.12, -2.75, 0, ayun, [0, 0, 2.4]);
+      taliAyun.push(ayun);
+    }
+    const riak = [];
+    for (let i = 0; i < 3; i++) {
+      const q = add(tor(0.8, 0.045, Math.PI * 2, 44), unik('#cfe8ff', 0.6, '#7fb6d9'), 2.9, -0.46, -11, g, [Math.PI / 2, 0, 0]);
+      q.castShadow = false; riak.push(q);
+    }
+    kabut(g, 0.3, -13, 10, 0.12);
+    tiap(s => { if (!g.visible) return;
+      taliAyun.forEach((a, i) => { a.rotation.z = Math.sin(s.t * 1.35 + i * 1.7) * 0.17;
+        a.rotation.x = Math.sin(s.t * 1.02 + i) * 0.1; });
+      riak.forEach((q, i) => { const u = ((s.t * 0.32 + i / 3) % 1);
+        q.scale.set(0.6 + u * 2.6, 0.42 * (0.6 + u * 2.6), 1); q.material.opacity = 0.6 * (1 - u); }); });
+  }
+  // S7 palka tong alkohol
+  { const g = pr('setPalkaTong'); ruangan(g, { dinding: '#463322', jendela: false });
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) {
+      const x = -4.6 + i * 1.85 + (r % 2) * 0.5, z = -8.2 - r * 2.5;
+      tong(g, x, 0.1, z, 1.25, r === 0 && i % 2 === 0 ? 'ALCOHOL' : null);
+      if (r < 2 && i % 2 === 1) tong(g, x + 0.3, 1.68, z - 0.4, 1.15, null);
+    }
+    const geser = tong(g, 3.9, 0.1, -6.4, 1.3, 'ALCOHOL');
+    const lent = lentera(g, -2.6, 4.9, -8.5, 1.25);
+    const lent2 = lentera(g, 3.2, 5.2, -11, 1.1);
+    tiap(s => { if (!g.visible) return; const u = prog(s, 6);
+      geser.position.x = 3.9 + Math.sin(clamp01((u - 0.45) / 0.3) * Math.PI) * 0.34;
+      geser.rotation.z = Math.sin(s.t * 1.1) * 0.012;
+      lent.rotation.z = Math.sin(s.t * 1.5) * 0.16; lent2.rotation.z = Math.sin(s.t * 1.3 + 2) * 0.13; });
+  }
+  // S8 gudang perbekalan
+  { const g = pr('setGudangBekal'); ruangan(g, { dinding: '#54402c', jendelaX: [0] });
+    for (const [x, z, s] of [[-2.2, -8.4, 1.5], [-1.1, -10.2, 1.6], [2.0, -8.8, 1.55], [3.1, -10.6, 1.6], [-2.6, -11.8, 1.4]])
+      karung(g, x, 0.1, z, s);
+    tong(g, 1.1, 0.1, -10.6, 1.4, 'WATER'); tong(g, -0.2, 0.1, -12.0, 1.3, 'WATER');
+    peti(g, -0.6, 0.1, -8.8, 1.3, 0.2); peti(g, -0.45, 1.42, -9.0, 1.1, -0.15);
+    peti(g, 3.0, 0.1, -8.4, 1.2, -0.3);
+    const berkas = add(cy(0.55, 1.7, 7.5, 28), unik('#ffe9b8', 0.04), 0.6, 3.6, -11.5, g, [0.22, 0, -0.14]);
+    berkas.castShadow = false;
+    const debu = [];
+    for (let i = 0; i < 26; i++) {
+      const q = bola(g, S('', '#fff3cf', 0.4, { tr: 0.75, em: '#ffe9b8', ei: 0.8 }),
+        (rnd(i, 31) - 0.5) * 5, 0.8 + rnd(i, 32) * 4.6, -8 - rnd(i, 33) * 5, 0.05, 0.05, 0.05);
+      q.userData.p0 = q.position.clone(); debu.push(q);
+    }
+    tiap(s => { if (!g.visible) return;
+      debu.forEach((q, i) => { const p = q.userData.p0;
+        q.position.set(p.x + Math.sin(s.t * 0.4 + i * 1.7) * 0.45,
+          p.y + Math.sin(s.t * 0.27 + i * 2.3) * 0.4, p.z); }); });
+  }
+  // S9 lorong kabin, pintu berderit membuka
+  { const g = pr('setLorongKabin'); ruangan(g, { dinding: '#4e3822', jendelaX: [0], jendelaWarna: '#5a7aa8' });
+    const pintu = [];
+    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const z = -7.4 - i * 3.0, x = sx * 2.4;
+      K(g, 0.34, 4.5, 2.0, S('kayu', '#33241a', 0.92), x + sx * 0.4, 2.35, z);
+      const engsel = G(x, 0.1, z - 0.85, g);
+      K(engsel, 0.16, 4.3, 1.7, S('kayu', '#7a5230', 0.88), 0, 2.15, 0.85);
+      bola(engsel, S('', '#c9973f', 0.4, { m: 0.6 }), -sx * 0.16, 2.1, 1.5, 0.11, 0.11, 0.11);
+      K(engsel, 0.2, 0.9, 0.9, S('', '#2c3e4e', 0.4, { em: '#3a5a7a', ei: 0.5 }), 0, 3.35, 0.85);
+      engsel.rotation.y = sx * (0.5 + i * 0.22);
+      pintu.push({ engsel, sx, i });
+      karung(g, x - sx * 1.15, 0.1, z + 1.25, 0.62);
+      for (const bz of [-0.22, 0.22]) {
+        K(g, 0.34, 0.72, 0.34, S('', '#2c2118', 0.9), x - sx * 1.0, 0.46, z - 1.25 + bz);
+        K(g, 0.62, 0.24, 0.34, S('', '#2c2118', 0.9), x - sx * 1.14, 0.22, z - 1.25 + bz);
+      }
+    }
+    const lent = lentera(g, 0, 5.3, -10.5, 1.15);
+    tiap(s => { if (!g.visible) return; const u = prog(s, 8);
+      pintu.forEach(({ engsel, sx, i }) => {
+        const buka = i === 1 && sx > 0 ? clamp01((u - 0.35) / 0.4) * 0.85 : 0;
+        engsel.rotation.y = sx * (0.5 + i * 0.22 + buka) + Math.sin(s.t * 0.9 + i * 2 + sx) * 0.035; });
+      lent.rotation.z = Math.sin(s.t * 1.4) * 0.12; });
+  }
+  // S10 meja log, Santa Maria di jendela
+  { const g = pr('setMejaLog'); ruangan(g, { dinding: '#54402c', jendelaX: [2.8], jendelaWarna: '#bcd6f2' });
+    bola(g, S('', '#3f6a4e', 0.95), 2.65, 3.95, -14.45, 0.62, 0.4, 0.1);
+    bola(g, S('', '#35503e', 0.95), 3.25, 4.15, -14.45, 0.42, 0.36, 0.1);
+    meja(g, 0.4, 0.1, -8.8, 1.5, -0.06);
+    const buku = G(0.4, 2.75, -8.9, g); buku.rotation.x = 1.02; buku.scale.setScalar(1.3);
+    K(buku, 3.5, 0.16, 2.5, S('', '#5e2a16', 0.8), 0, 0, 0);
+    for (const sx of [-1, 1]) {
+      K(buku, 1.66, 0.1, 2.34, S('', '#f2ecd8', 0.85), sx * 0.85, 0.1, 0, [0, 0, sx * -0.05]);
+      for (let i = 0; i < 6; i++)
+        K(buku, 1.25 - (i % 3) * 0.22, 0.035, 0.09, S('', '#4a3a52', 0.8), sx * 0.85, 0.17, -0.85 + i * 0.34);
+    }
+    const tgl = add(pl(1.5, 0.62), papan('NOV 25', 640, 256, '#f2ecd8', '#a01818', 150), 0.85, 0.19, 0.72, buku);
+    tgl.rotation.x = -Math.PI / 2; tgl.castShadow = false;
+    tali(g, [2.5, 2.25, -7.9], [3.3, 2.6, -7.3], 0.045, '#e8e2d4');
+    add(cy(0.24, 0.3, 0.42, 20), S('', '#1c2430', 0.4), 2.7, 2.3, -9.6, g);
+    bola(g, S('', '#0a0e16', 0.25), 2.7, 2.53, -9.6, 0.19, 0.05, 0.19);
+    add(cy(0.5, 0.5, 0.16, 32), S('', '#c9973f', 0.35, { m: 0.7 }), -1.9, 2.18, -8.2, g);
+    add(cy(0.42, 0.42, 0.18, 32), S('', '#f2ecd8', 0.7), -1.9, 2.2, -8.2, g);
+    const jarumK = K(g, 0.07, 0.06, 0.72, S('', '#a01818', 0.6), -1.9, 2.32, -8.2);
+    add(cy(0.22, 0.22, 2.6, 20), S('', '#e8dcc0', 0.9), -2.2, 2.3, -9.8, g, [0, 0, Math.PI / 2]);
+    const lent = lentera(g, -3.6, 4.8, -9, 1.15);
+    tiap(s => { if (!g.visible) return;
+      jarumK.rotation.y = Math.sin(s.t * 1.8) * 0.7 + Math.sin(s.t * 4.7) * 0.12;
+      lent.rotation.z = Math.sin(s.t * 1.45) * 0.13; });
+  }
+  // S11 kalender 9 hari, matahari naik-turun
+  { const g = pr('setKalenderSembilan'); laut(g, '#2a4a66', 20); dek(g, '#5e4a38', '#ffd92e');
+    const matahari = bola(g, S('', '#fff2c8', 0.4, { em: '#ffe9a8', ei: 1.6 }), 0, 8, -50, 2.7, 2.7, 0.8);
+    const k = kapal(g, 3.8, -0.4, -26, 0.55, {});
+    const kal = G(-2.15, 0.1, -9.5, g); kal.rotation.y = 0.2; kal.scale.setScalar(0.92);
+    K(kal, 3.4, 4.6, 0.24, S('', '#f2ecd8', 0.85), 0, 2.9, 0);
+    K(kal, 3.4, 1.05, 0.28, S('', '#a01818', 0.7), 0, 4.7, 0);
+    const bln = add(pl(3.2, 0.9), papan('NOVEMBER', 1024, 256, '#a01818', '#ffffff', 150), 0, 4.7, 0.16, kal);
+    bln.castShadow = false;
+    const halaman = [];
+    for (let i = 0; i < 9; i++) {
+      const engsel = G(0, 4.15, 0.18 + i * 0.012, kal);
+      K(engsel, 3.0, 3.1, 0.05, S('', i === 8 ? '#ffe9a8' : '#f7f2e2', 0.88), 0, -1.55, 0);
+      const angka = add(pl(2.2, 2.2), papan(String([26,27,28,29,30,1,2,3,4][i]), 512, 512,
+        i === 8 ? '#ffe9a8' : '#f7f2e2', '#4a3a52', 300), 0, -1.55, 0.045, engsel);
+      angka.castShadow = false;
+      halaman.push(engsel);
+    }
+    for (const sx of [-1.35, 1.35]) add(cy(0.07, 0.09, 1.4, 12), S('', '#39424b', 0.5, { m: 0.4 }), sx, 0.2, 0, kal);
+    tiap(s => { if (!g.visible) return; const u = prog(s, 10);
+      halaman.forEach((h, i) => { const f = clamp01(u * 10 - i);
+        h.rotation.x = -f * 2.65; h.visible = f < 0.98; });
+      const a = u * Math.PI * 4.5;
+      matahari.position.set(Math.cos(a) * 15, 3.2 + Math.abs(Math.sin(a)) * 8.5, -50);
+      k.g.position.x = 3.8 + u * 5.5; k.g.scale.setScalar(0.55 - u * 0.2);
+      goyangKapal(k, s, 0.7); });
+  }
+  // S12 sidang Gibraltar
+  { const g = pr('setSidangGibraltar'); ruangan(g, { dinding: '#3e3648', lantai: '#4a4038', jendelaX: [-5.2, 5.2], jendelaWarna: '#8a99c8' });
+    meja(g, 0, 0.55, -11.5, 1.9);
+    K(g, 7.5, 0.55, 3.2, S('kayu', '#43301e', 0.9), 0, 0.28, -11.5);
+    kursiKayu(g, 0, 1.1, -13.2, 1.7);
+    for (const cx of [-4.3, 4.3]) {
+      add(cy(0.55, 0.65, 8.6, 28), S('', '#8a8274', 0.85), cx, 4.3, -12.5, g);
+      K(g, 1.7, 0.5, 1.7, S('', '#6e6658', 0.85), cx, 8.7, -12.5);
+      K(g, 1.7, 0.5, 1.7, S('', '#6e6658', 0.85), cx, 0.35, -12.5);
+    }
+    for (let i = 0; i < 5; i++)
+      K(g, 1.5, 0.16, 2.0, S('', i % 2 ? '#e8dcc0' : '#d8c8a8', 0.9), -1.9 + (i % 2) * 0.14, 3.05 + i * 0.17, -11.3, [0, i * 0.14, 0]);
+    papanTeks(g, 2.35, 4.1, -12.8, 0.46, 'GIBRALTAR\nCOURT', '#2e2a3a', '#e8e2d4', -0.18, 140);
+    const bay = kapal(g, -2.3, 6.5, -14.35, 0.5, { gelap: true, layar: '#23232e' });
+    bay.g.traverse(o => { if (o.isMesh) { o.material = unik('#2e2840', 0.95); o.castShadow = false; } });
+    const palu = G(1.7, 3.35, -10.9, g);
+    tali(palu, [0, 0, 0], [0.95, 0.55, 0], 0.07, '#6e4a2c');
+    add(cy(0.24, 0.24, 0.85, 20), S('kayu', '#8a5f34', 0.8), 1.05, 0.62, 0, palu, [Math.PI / 2, 0, 0]);
+    add(cy(0.52, 0.58, 0.16, 28), S('kayu', '#43301e', 0.85), 1.7, 2.98, -10.9, g);
+    const lent = lentera(g, -4.4, 5.4, -10, 1.1); const lent2 = lentera(g, 4.4, 5.4, -10, 1.1);
+    tiap(s => { if (!g.visible) return; const u = prog(s, 11);
+      const pukul = clamp01((u - 0.62) / 0.07) - clamp01((u - 0.78) / 0.12);
+      palu.rotation.z = -pukul * 0.72;
+      lent.rotation.z = Math.sin(s.t * 1.3) * 0.08; lent2.rotation.z = Math.sin(s.t * 1.3 + 2) * 0.08; });
+  }
+  // S13 meja mitos retak
+  { const g = pr('setMejaMitos'); ruangan(g, { dinding: '#3a3444', jendela: false });
+    meja(g, 0.6, 0.1, -9.6, 1.6);
+    kursiKayu(g, -2.2, 0.1, -9.4, 1.15, 0.5); kursiKayu(g, 3.4, 0.1, -9.8, 1.15, -0.5);
+    const fiksi = G(0.6, 2.35, -9.6, g); fiksi.scale.setScalar(1.35);
+    const mFiksi = unik('#cfd8e8', 0.42, '#7a8ab0');
+    const piring = add(cy(0.95, 0.7, 0.18, 36), mFiksi, -1.15, 0.1, 0, fiksi);
+    const makanan = bola(fiksi, mFiksi, -1.15, 0.38, 0, 0.62, 0.34, 0.62);
+    const mainan = G(1.35, 0, 0.2, fiksi);
+    K(mainan, 1.15, 0.62, 0.4, mFiksi, 0, 0.72, 0);
+    K(mainan, 0.42, 0.55, 0.36, mFiksi, 0.68, 1.12, 0, [0, 0, -0.4]);
+    for (const lx of [-0.42, 0.42]) add(cy(0.09, 0.09, 0.55, 12), mFiksi, lx, 0.28, 0, mainan);
+    const uap = [];
+    for (let i = 0; i < 4; i++)
+      uap.push(bola(fiksi, unik('#e8eef8', 0.3, '#a8b8d0'), -1.15 + (i % 2) * 0.4 - 0.2, 0.95 + i * 0.34, 0, 0.2, 0.3, 0.2));
+    const retak = [];
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9;
+      retak.push(tali(fiksi, [Math.cos(a) * 0.25, 0.75, 0.55], [Math.cos(a) * 1.35, 0.75 + Math.sin(a * 2) * 0.6, 0.55], 0.02, '#eaf2ff'));
+    }
+    papanTeks(g, 0.6, 5.9, -13.8, 0.72, '?', '#3a2a10', '#ffd92e', 0, 300);
+    const lent = lentera(g, -3.8, 4.8, -9.5, 1.1);
+    tiap(s => { if (!g.visible) return; const u = prog(s, 12);
+      const pecah = clamp01((u - 0.4) / 0.45);
+      mFiksi.opacity = 0.42 * (1 - pecah * 0.92);
+      fiksi.position.y = 2.35 + pecah * 0.35;
+      fiksi.rotation.z = pecah * 0.06;
+      piring.position.x = -1.15 - pecah * 0.8; makanan.position.x = -1.15 - pecah * 0.55;
+      mainan.position.x = 1.35 + pecah * 0.9; mainan.rotation.z = pecah * 0.5;
+      uap.forEach((q, i) => { q.position.y = 0.95 + i * 0.34 + Math.sin(s.t * 1.6 + i * 1.8) * 0.14;
+        q.material.opacity = 0.3 * (1 - pecah); });
+      retak.forEach(q => { q.visible = false; });
+      lent.rotation.z = Math.sin(s.t * 1.5) * 0.12; });
+  }
+  // S14 ruang pompa, air menggenang
+  { const g = pr('setRuangPompa'); ruangan(g, { dinding: '#3c3630', jendela: false });
+    const air = K(g, 17, 0.16, 15, S('', '#1d4a66', 0.18, { tr: 0.86, em: '#1a4a66', ei: 0.4 }), 0, 0.24, -9);
+    air.castShadow = false;
+    const riak = [];
+    for (let i = 0; i < 5; i++) {
+      const q = add(tor(0.7, 0.04, Math.PI * 2, 44), unik('#bfe0f7', 0.55, '#7fb6d9'),
+        -4 + rnd(i, 41) * 8, 0.36, -6.5 - rnd(i, 42) * 6, g, [Math.PI / 2, 0, 0]);
+      q.castShadow = false; riak.push(q);
+    }
+    const gelem = [];
+    for (let i = 0; i < 16; i++)
+      gelem.push(bola(g, S('', '#cfe8ff', 0.25, { tr: 0.55, em: '#9fd0ee', ei: 0.5 }),
+        -3.5 + rnd(i, 43) * 7, 0.4 + rnd(i, 44) * 0.5, -7 - rnd(i, 45) * 5.5,
+        0.1 + rnd(i, 46) * 0.14, 0.1 + rnd(i, 46) * 0.14, 0.1));
+    const pompa = G(1.8, 0.3, -10.5, g);
+    add(cy(1.05, 1.2, 2.6, 36), S('', '#5a6068', 0.42, { m: 0.65 }), 0, 1.5, 0, pompa);
+    add(cy(0.55, 0.55, 1.1, 28), S('', '#39424b', 0.4, { m: 0.7 }), 0, 3.3, 0, pompa);
+    add(tor(0.85, 0.11, Math.PI * 2, 44), S('', '#a01818', 0.5, { m: 0.3 }), 0, 2.5, 0.95, pompa);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2;
+      tali(pompa, [0, 2.5, 0.95], [Math.cos(a) * 0.85, 2.5 + Math.sin(a) * 0.85, 0.95], 0.06, '#7a1010'); }
+    tali(g, [1.8, 4.6, -10.5], [1.8, 7.4, -12.5], 0.3, '#4a5058');
+    tali(g, [1.8, 1.2, -10.5], [-3.4, 0.7, -9], 0.26, '#4a5058');
+    const lepas = [];
+    const buatLepas = (x, y, z, fn) => { const q = G(x, y, z, g); fn(q); q.userData.y0 = y; lepas.push(q); };
+    buatLepas(-0.6, 2.6, -9.2, q => { add(cy(0.62, 0.62, 0.3, 32), S('', '#8a8f98', 0.35, { m: 0.75 }), 0, 0, 0, q, [Math.PI / 2, 0, 0]);
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3;
+        bola(q, S('', '#39424b', 0.4, { m: 0.6 }), Math.cos(a) * 0.48, Math.sin(a) * 0.48, 0.18, 0.09, 0.09, 0.09); } });
+    buatLepas(4.3, 3.1, -9.4, q => add(cy(0.34, 0.34, 1.7, 24), S('', '#6e747e', 0.38, { m: 0.7 }), 0, 0, 0, q, [0, 0, 0.7]));
+    buatLepas(-2.2, 1.5, -8.4, q => add(tor(0.5, 0.13, Math.PI * 2, 40), S('', '#5a6068', 0.42, { m: 0.65 }), 0, 0, 0, q, [0.5, 0.4, 0]));
+    buatLepas(3.6, 1.3, -8.2, q => { for (let i = 0; i < 5; i++)
+      bola(q, S('', '#c9ced6', 0.3, { m: 0.8 }), (i - 2) * 0.34, (i % 2) * 0.22, 0, 0.13, 0.13, 0.13); });
+    const lent = lentera(g, -3.9, 5.0, -9.5, 1.15);
+    tiap(s => { if (!g.visible) return;
+      lepas.forEach((q, i) => { q.position.y = q.userData.y0 + Math.sin(s.t * 1.15 + i * 1.9) * 0.17;
+        q.rotation.y = Math.sin(s.t * 0.6 + i) * 0.35; });
+      riak.forEach((q, i) => { const u = ((s.t * 0.28 + i / 5) % 1);
+        q.scale.set(0.7 + u * 2.4, 0.5 * (0.7 + u * 2.4), 1); q.material.opacity = 0.55 * (1 - u); });
+      gelem.forEach((q, i) => { q.position.y = 0.38 + ((s.t * 0.22 + i * 0.37) % 1) * 0.75; });
+      lent.rotation.z = Math.sin(s.t * 1.55) * 0.14; });
+  }
+  // S15 penampang lambung, debu batu bara menyumbat pompa
+  { const g = pr('setPenampangTeori');
+    const tanah = K(g, 170, 0.12, 115, S('', '#14344e', 0.3), 0, -0.61, -58);
+    tanah.castShadow = false; tanah.material.userData.lantai = 1;
+    dek(g, '#4e4238', '#ffd92e');
+    for (const sx of [-1, 1]) {
+      K(g, 1.1, 8.6, 3.4, S('kayu', '#5e3d24', 0.9), sx * 5.4, 3.6, -13.5, [0, 0, sx * -0.1]);
+      K(g, 1.0, 3.4, 3.4, S('kayu', '#4e331e', 0.9), sx * 4.35, 0.6, -13.5, [0, 0, sx * 0.62]);
+      for (let i = 0; i < 4; i++) K(g, 1.3, 0.42, 3.55, S('kayu', '#43301e', 0.9), sx * 5.4, 1.2 + i * 2.1, -13.5);
+    }
+    K(g, 11.5, 0.7, 3.6, S('kayu', '#6e4a2c', 0.9), 0, 7.9, -13.5);
+    add(cy(0.1, 0.14, 4.6, 14), S('kayu', '#5e3d24', 0.88), -3.4, 10.2, -13.5, g);
+    const airDalam = K(g, 8.6, 2.5, 3.1, S('', '#1d5a86', 0.22, { tr: 0.8, em: '#1a4a66', ei: 0.35 }), 0, 1.55, -13.5);
+    airDalam.castShadow = false;
+    add(cy(0.62, 0.62, 7.6, 36), S('', '#8a929c', 0.32, { m: 0.65, tr: 0.45 }), 1.7, 4.1, -12.6, g);
+    const sumbat = G(1.7, 2.1, -12.15, g);
+    for (let i = 0; i < 22; i++)
+      bola(sumbat, S('', '#141216', 0.98), (rnd(i, 51) - 0.5) * 0.95, (rnd(i, 52) - 0.5) * 1.7,
+        (rnd(i, 53) - 0.5) * 0.8, 0.24 + rnd(i, 54) * 0.2, 0.24, 0.24);
+    for (let i = 0; i < 10; i++)
+      K(sumbat, 0.5, 0.12, 0.2, S('kayu', '#8a5f34', 0.92), (rnd(i, 55) - 0.5) * 0.9, (rnd(i, 56) - 0.5) * 1.8, 0.3, [i, i * 2, i * 0.7]);
+    for (let i = 0; i < 16; i++)
+      bola(g, S('', '#1c1a20', 0.95), -2.5 + (rnd(i, 57) - 0.5) * 2.0, 0.35 + rnd(i, 58) * 1.2, -11.9 + (rnd(i, 59) - 0.5) * 1.2,
+        0.42, 0.36, 0.42);
+    const ukur = G(-2.55, 5.7, -12.2, g);
+    add(cy(1.0, 1.0, 0.22, 40), S('', '#39424b', 0.4, { m: 0.6 }), 0, 0, 0, ukur, [Math.PI / 2, 0, 0]);
+    add(cy(0.86, 0.86, 0.24, 40), S('', '#f2ecd8', 0.75), 0, 0, 0.02, ukur, [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 7; i++) { const a = -2.2 + i * 0.73;
+      bola(ukur, S('', i > 4 ? '#a01818' : '#43301e', 0.7), Math.sin(a) * 0.66, Math.cos(a) * 0.66, 0.16, 0.07, 0.07, 0.04); }
+    const jarumU = G(0, 0, 0.18, ukur);
+    K(jarumU, 0.08, 0.72, 0.04, S('', '#a01818', 0.6), 0, 0.3, 0);
+    papanTeks(g, -2.55, 3.6, -12.4, 0.46, 'WATER\nLEVEL ?', '#23232e', '#ffd92e', 0.15, 140);
+    tiap(s => { if (!g.visible) return;
+      const p = 1 + Math.sin(s.t * 2.6) * 0.07; sumbat.scale.set(p, 1, p);
+      jarumU.rotation.z = -0.4 + Math.sin(s.t * 7.3) * 0.55 + Math.sin(s.t * 13.1) * 0.2;
+      airDalam.position.y = 1.55 + Math.sin(s.t * 0.9) * 0.09; });
+  }
+  // S16 sekoci terpisah dari kapal (teori)
+  { const g = pr('setSekociTerpisah'); laut(g, '#16324a', 20); dek(g, '#46382a', '#8a6c48');
+    bintang(g, 26); bulan(g, -9, 11.5, -48, 1.35);
+    bola(g, S('', '#24382e', 0.97), -8.5, -0.4, -26, 6.5, 3.4, 4.5);
+    bola(g, S('', '#1e2e26', 0.97), -6.2, -0.4, -22, 4.2, 2.4, 3.4);
+    const k = kapal(g, 2.2, -0.35, -18, 0.82, { gelap: true, lampu: true });
+    const boat = sekoci(g, -1.6, -0.28, -12.5, 0.95);
+    const orang = [];
+    for (let i = 0; i < 5; i++) orang.push(siluet(boat, -1.15 + i * 0.58, 0.72, 0, 0.52, 0.75));
+    const taliSambung = tali(g, [0.4, 0.6, -12.8], [1.2, 1.6, -16.5], 0.04, '#b49a6a');
+    kabut(g, 0.35, -11, 22, 0.17);
+    tiap(s => { if (!g.visible) return; const u = prog(s, 15);
+      k.g.position.x = 2.2 + u * 3.6; k.g.position.z = -18 - u * 6;
+      k.g.scale.setScalar(0.82 - u * 0.26); goyangKapal(k, s, 0.9);
+      boat.position.x = -1.5 - u * 1.5; boat.position.y = -0.28 + Math.sin(s.t * 1.5) * 0.14;
+      boat.rotation.z = Math.sin(s.t * 1.15) * 0.055; boat.rotation.y = u * 0.5;
+      taliSambung.visible = u < 0.38;
+      orang.forEach(q => { q.userData.mat.opacity = 0.75 * (1 - clamp01((u - 0.55) / 0.4)); }); });
+  }
+  // S17 Gibraltar fajar, kapal masuk tanpa awak
+  { const g = pr('setGibraltarFajar'); laut(g, '#2a5a7a', 22); dek(g, '#7a6a52', '#ffe4bf');
+    bola(g, S('', '#ffd9a6', 0.4, { em: '#ffb070', ei: 1.6 }), 9, 5.5, -52, 3.1, 3.1, 0.8);
+    const batuG = add(cy(1.2, 7.5, 13, 40), S('', '#6e6258', 0.97), -8.2, 5.2, -38, g);
+    batuG.scale.z = 0.55; batuG.rotation.z = 0.16;
+    bola(g, S('', '#7d7264', 0.97), -6.6, 9.6, -38, 3.6, 2.2, 2.0);
+    K(g, 15, 0.7, 4.5, S('', '#8a7a62', 0.92), 5.5, 0.15, -13);
+    for (let i = 0; i < 5; i++) add(cy(0.22, 0.26, 2.2, 14), S('kayu', '#4e3822', 0.9), 0.5 + i * 2.6, -0.5, -11.2, g);
+    K(g, 5.2, 3.4, 3.6, S('plester', '#c9b8a0', 0.92), 7.6, 2.2, -17);
+    const atap = add(cy(0.02, 4.0, 1.7, 28), S('genteng', '#a85a3a', 0.92), 7.6, 4.7, -17, g, [0, Math.PI / 4, 0]);
+    atap.scale.z = 0.72;
+    for (let i = 0; i < 3; i++) K(g, 0.8, 1.1, 0.1, S('', '#2c3e4e', 0.5), 6.2 + i * 1.4, 2.4, -15.15);
+    tong(g, 4.6, 0.5, -12.4, 1.0, null); peti(g, 6.1, 0.5, -12.2, 1.0, 0.3); karung(g, 3.4, 0.5, -12.6, 0.9);
+    const k = kapal(g, -2.2, -0.35, -17.5, 0.88, {});
+    papanTeks(g, -2.55, 3.4, -10, 0.58, 'BRIGGS - SARAH\nSOPHIA + 7 CREW', '#2e2a3a', '#e8e2d4', 0.26, 118);
+    const tutup = K(g, 2.75, 1.2, 0.06, unik('#10141e', 0), -2.55, 3.4, -9.82, [0, 0.26, 0]);
+    tutup.castShadow = false;
+    kabut(g, 0.3, -12, 12, 0.1);
+    tiap(s => { if (!g.visible) return; const u = prog(s, 16);
+      k.g.position.x = -2.2 + u * 2.4; goyangKapal(k, s, 0.65);
+      tutup.material.opacity = clamp01((u - 0.35) / 0.55) * 0.94; });
+  }
+  // S18 callback malam, cut to black
+  { const g = pr('setCallbackMalam'); laut(g, '#0c2032', 20); dek(g, '#42301e', '#8a6c48');
+    bintang(g, 42); bulan(g, 2.2, 11.8, -48, 1.7); kabut(g, 0.35, -11, 24, 0.19);
+    const k = kapal(g, 0.6, -0.35, -16, 0.95, { gelap: true, lampu: true });
+    const hitam = K(g, 30, 22, 0.1, unik('#000000', 0), 0, 4.5, 0.8);
+    hitam.castShadow = false;
+    tiap(s => { if (!g.visible) return; const u = prog(s, 17);
+      k.g.position.x = 0.6 + u * 3.4; k.g.position.z = -16 - u * 6;
+      k.g.scale.setScalar(0.95 - u * 0.34); goyangKapal(k, s, 1);
+      hitam.material.opacity = clamp01((u - 0.86) / 0.13); });
+  }
+  // THUMB kapal samping malam, roda kosong jelas, bulan belakang tiang
+  { const g = pr('setThumbMary'); laut(g, '#0e2438', 24); dek(g, '#4e3822', '#8a6c48');
+    bintang(g, 36); bulan(g, 3.4, 11.6, -46, 1.75); kabut(g, 0.35, -10, 20, 0.16);
+    const k = kapal(g, 1.75, -0.3, -16, 0.98, { gelap: true, lampu: true });
+    tiap(s => { if (!g.visible) return; goyangKapal(k, s, 0.7); });
+  }
 }
