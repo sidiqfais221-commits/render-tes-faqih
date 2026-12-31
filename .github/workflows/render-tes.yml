@@ -1,0 +1,21 @@
+name: render-tes
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Info runner
+        run: |
+          echo "nproc: $(nproc)"
+          free -h
+      - name: Render tes ffmpeg
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          time ffmpeg -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=10 -f lavfi -i sine=frequency=1000:duration=10 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -c:a aac -shortest render-tes.mp4
+          ls -lh render-tes.mp4
+      - name: Unggah artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-tes
+          path: render-tes.mp4
