@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Ekstrak paket Bapak manusia
+      - name: Ekstrak paket gurita revisi3
         run: |
           set -e
           rm -rf /tmp/paket
           mkdir -p /tmp/paket
-          unzip -o bapak-manusia-render-github.zip -d /tmp/paket
+          unzip -o gurita-mimik-render-github-c37fba98.zip -d /tmp/paket
           rm -rf /tmp/paket/__MACOSX
           src=/tmp/paket
           if [ ! -e "$src/.github" ] && [ ! -e "$src/film.json" ]; then
@@ -30,7 +30,7 @@ jobs:
           # Bersihkan paket lama agar tidak tercampur
           rm -rf project scripts render-frame.yml.txt .github/workflows/render-frame.yml
           cp -a "$src"/. .
-          rm -f bapak-manusia-render-github.zip mary-celeste-render-github.zip
+          rm -f gurita-mimik-render-github-c37fba98.zip bapak-manusia-render-github.zip mary-celeste-render-github.zip
           # Parkir workflow dari zip sebagai .txt di root
           for f in .github/workflows/*.yml .github/workflows/*.yaml; do
             [ -e "$f" ] || continue
@@ -43,5 +43,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Bootstrap: ekstrak paket Bapak manusia" || echo "Tidak ada perubahan"
+          git commit -m "Bootstrap: ekstrak paket gurita revisi3" || echo "Tidak ada perubahan"
           git push
