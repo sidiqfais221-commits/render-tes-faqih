@@ -3727,3 +3727,128 @@ export const teksLurus = (p, o = {}) => {
     txt(p, t, 500, y, z, c, 0, Math.round(z * 0.16));
   });
 };
+
+// ===== Bapak & Tas Sekolah versi manusia (patokan hope) =====
+FACE.lembut = { eye: ['dot', 'dot'], brow: [-4, -4], mouth: 'smile' };
+FACE.lelah = { eye: ['lid', 'lid'], brow: [3, 3], mouth: 'smile' };
+FACE.sedihTahan = { eye: ['lid', 'lid'], brow: [6, 6], mouth: 'dash' };
+FACE.bangga = { eye: ['happy', 'happy'], brow: [-8, -8], mouth: 'grin' };
+for (const n of ['lembut', 'lelah', 'sedihTahan', 'bangga']) FACE[n + '_'] = { ...FACE[n], mouth: '-' };
+
+/** Kemeja teal Bapak: kancing, saku dada, tambalan siku cokelat, tali selempang + tas kain aus. */
+HOOK.kemejaBapak = (p, x, o) => {
+  const gelap = mul(o.cloth, [0.6, 0.62, 0.72]);
+  if (!o.back) {
+    p.stroke([[x, 512], [x, 788]], 7, gelap);
+    for (const y of [548, 596, 644, 692, 740]) p.dot(x, y, 6, '#d8c9a8');
+    p.poly(rrect(x + 34, 572, x + 92, 636, 6), gelap, 7);
+    p.stroke([[x + 34, 592], [x + 92, 592]], 5, '#8fd0c8');
+    for (const s of [-1, 1]) p.poly([[x, 512], [x + s * 52, 482], [x + s * 42, 548]], gelap, 7);
+    // noda kerja + lipatan
+    p.ell(x - 70, 716, 30, 16, 'rgba(60,44,30,.35)', 0);
+    p.ell(x + 84, 664, 20, 12, 'rgba(60,44,30,.3)', 0);
+    p.stroke(curve([x - 110, 640], [x - 40, 660], [x + 20, 646], 10), 5, 'rgba(10,50,52,.45)');
+  }
+  // tali selempang diagonal + tas kain di pinggul kiri
+  p.stroke([[x + 92, 500], [x - 96, 742]], 30, '#3a3128');
+  p.stroke([[x + 92, 500], [x - 96, 742]], 17, '#57493a');
+  const tas = [...curve([x - 168, 700], [x - 104, 664], [x - 40, 700], 10),
+               ...curve([x - 40, 700], [x - 48, 812], [x - 104, 830], 10),
+               ...curve([x - 104, 830], [x - 164, 812], [x - 168, 700], 10)];
+  p.gradFill(tas, '#6e5f4c', '#453a2e', DEF_LIGHT); p.poly(tas, null, 10);
+  p.stroke(curve([x - 160, 724], [x - 104, 700], [x - 48, 724], 10), 7, '#33291e');
+  p.poly(rrect(x - 128, 748, x - 80, 792, 8), '#7d6c56', 6);
+  // tambalan siku cokelat (sisi kanan penonton)
+  p.poly(rrect(x + 118, 612, x + 164, 676, 8), '#a97c50', 7);
+  p.stroke([[x + 124, 624], [x + 158, 624]], 4, '#6e4a2c');
+  p.stroke([[x + 124, 664], [x + 158, 664]], 4, '#6e4a2c');
+};
+
+/** Celana panjang cokelat + sepatu aus bolong: ujung robek, kaus kaki terlihat, tambalan kardus di sol kanan. */
+HOOK.sepatuBolong = (p, x, o) => {
+  // kaki celana panjang penuh (mid custom menggantikan kaki rig)
+  const upK = (s) => (o.step === undefined ? 0 : Math.max(0, Math.sin(o.step + (s > 0 ? Math.PI : 0))) * 54);
+  for (const s of [-1, 1]) {
+    const u = x + s * 43, v = 977 - upK(s);
+    p.poly([[x + s * 8, 724], [x + s * 88, 724], [u + 42, v - 40], [u - 42, v - 40]], o.pant, 10);
+    p.stroke([[x + s * 52, 760], [u + s * 16, v - 90]], 6, mul(o.pant, [0.7, 0.68, 0.78]));
+  }
+  p.poly(rrect(x - 92, 700, x + 92, 748, 10), mul(o.pant, [0.85, 0.82, 0.9]), 9);
+  HOOK.panjangKets(p, x, o);
+  const up = (s) => (o.step === undefined ? 0 : Math.max(0, Math.sin(o.step + (s > 0 ? Math.PI : 0))) * 54);
+  if (o.back) return;
+  // kardus di bawah sepatu kanan (s=1) mengikuti langkah
+  const u = x + 43, v = 977 - up(1);
+  p.poly([[u - 58, v + 4], [u + 72, v + 2], [u + 62, v + 20], [u - 48, v + 22]], '#c69a62', 7);
+  p.stroke([[u - 40, v + 10], [u + 54, v + 9]], 4, '#9a713f');
+  p.stroke([[u - 30, v + 16], [u + 44, v + 15]], 4, '#9a713f');
+  // lubang ujung sepatu kanan: kaus kaki putih menyembul + robekan celana
+  p.ell(u + 34, v - 22, 17, 13, '#e8e2d4', 6);
+  p.ell(u + 40, v - 18, 9, 7, '#cbbfa8', 0);
+  p.poly([[u - 24, v - 96], [u + 26, v - 96], [u + 12, v - 62], [u - 2, v - 84], [u - 14, v - 60]], o.pant, 7);
+  // sepatu kiri aus: goresan + sol menipis
+  const u2 = x - 43, v2 = 977 - up(-1);
+  p.stroke([[u2 - 18, v2 - 34], [u2 + 22, v2 - 26]], 6, 'rgba(240,230,210,.7)');
+  p.stroke([[u2 - 24, v2 - 12], [u2 + 30, v2 - 12]], 5, '#8a7a62');
+};
+HOOK.sepatuBolong.duduk = HOOK.panjangKets.duduk;
+
+/** Seragam anak: kemeja putih, dasi merah, tali tas warna-warni, botol minum di sisi tas. */
+HOOK.seragamAnak = (p, x, o) => {
+  if (o.back) {
+    const tas = rrect(x - 96, 500, x + 96, 756, 36);
+    p.gradFill(tas, '#1f8a9e', '#14606e', DEF_LIGHT); p.poly(tas, null, 11);
+    p.poly(rrect(x - 96, 500, x + 96, 580, 32), '#f08a2c', 8);
+    p.poly(rrect(x - 52, 620, x + 52, 716, 18), '#27a8b8', 8);
+    p.ell(x, 540, 20, 20, '#ffd23a', 7);
+    return;
+  }
+  for (const s of [-1, 1]) {
+    p.poly(rrect(x + s * 76 - 19, 492, x + s * 76 + 19, 748, 13), s < 0 ? '#f08a2c' : '#1f8a9e', 8);
+    p.stroke([[x + s * 76, 540], [x + s * 76, 700]], 6, '#ffd23a');
+  }
+  p.stroke([[x, 522], [x, 788]], 5, '#b9c2d6');
+  for (const s of [-1, 1]) p.poly([[x, 516], [x + s * 54, 484], [x + s * 46, 548]], '#ffffff', 7);
+  // dasi merah
+  p.poly([[x - 17, 500], [x + 17, 500], [x + 23, 624], [x, 664], [x - 23, 624]], '#d8342f', 8);
+  p.poly(rrect(x - 15, 484, x + 15, 518, 6), '#b32420', 6);
+  p.poly(rrect(x - 108, 596, x - 66, 630, 5), '#eef2fa', 6);
+  // botol minum biru-oranye menyembul di sisi kanan tas
+  p.poly(rrect(x + 104, 596, x + 146, 716, 16), '#27a8d8', 8);
+  p.poly(rrect(x + 104, 656, x + 146, 690, 8), '#f08a2c', 6);
+  p.poly(rrect(x + 114, 572, x + 136, 600, 6), '#14606e', 6);
+};
+
+/** Celana pendek biru + kaki kulit + kaus kaki putih + sepatu hitam baru mengilap. */
+HOOK.celanaAnak = (p, x, o) => {
+  const up = (s) => (o.step === undefined ? 0 : Math.max(0, Math.sin(o.step + (s > 0 ? Math.PI : 0))) * 54);
+  for (const s of [-1, 1]) {
+    const u = x + s * 43, v = 977 - up(s);
+    // kaki kulit dari bawah celana pendek ke kaus kaki
+    p.poly([[u - 24, 838], [u + 24, 838], [u + 20, v - 66], [u - 20, v - 66]], o.skin, 9);
+    // kaus kaki putih
+    p.poly([[u - 21, v - 72], [u + 21, v - 72], [u + 20, v - 34], [u - 20, v - 34]], '#f4f1e8', 8);
+    p.stroke([[u - 20, v - 62], [u + 20, v - 62]], 5, '#c9d3e6');
+    // sepatu hitam baru
+    const X = (a) => u + s * a;
+    p.poly([[X(-27), v - 12], ...curve([X(-27), v - 36], [X(-24), v - 56], [X(-4), v - 56], 6),
+            ...curve([X(16), v - 52], [X(47), v - 44], [X(48), v - 12], 10)], '#1c1e26', 9);
+    p.ell(X(18), v - 40, 15, 7, 'rgba(255,255,255,.75)', 0);
+    p.stroke([[X(-14), v - 44], [X(8), v - 34]], 6, '#3c4254');
+    p.poly(rrect(Math.min(X(-32), X(53)), v - 15, Math.max(X(-32), X(53)), v + 3, 7), '#2c2f3a', 8);
+  }
+  // celana pendek biru di atasnya
+  for (const s of [-1, 1]) {
+    p.poly([[x, 712], [x + s * 96, 712], [x + s * 90, 856], [x + s * 10, 856]], o.pant, 10);
+    p.stroke([[x + s * 14, 838], [x + s * 86, 838]], 6, mul(o.pant, [0.7, 0.72, 0.85]));
+  }
+  p.poly(rrect(x - 96, 700, x + 96, 736, 8), mul(o.pant, [0.8, 0.8, 0.9]), 8);
+  p.dot(x, 718, 7, '#d8c9a8');
+};
+
+export const BAPAK = { cloth: '#1f7a78', pant: '#6e4e36', skin: '#b97a4e', hair: '#1d1712',
+  hat: 'none', h1: 'rambut', hb: 'rambutB', rb: 'L', bx: 'kemejaBapak', mid: 'sepatuBolong',
+  ks: ['#5e5248', '#9a8a72', '#3a3128'] };
+export const ANAK = { cloth: '#f7f3e8', pant: '#274b8f', skin: '#d99a6c', hair: '#211a16',
+  hat: 'none', h1: 'rambut', hb: 'rambutB', rb: 'M', bx: 'seragamAnak', mid: 'celanaAnak',
+  lengan: 'pendek', ks: ['#1c1e26', '#2c2f3a', '#3c4254'] };
