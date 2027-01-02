@@ -12,7 +12,7 @@ name: render-frame
       total:
         description: "Total frame film @30fps (film.json: total)"
         required: true
-        default: "1966"
+        default: "2604"
       langkah:
         description: "Langkah frame (2 = efektif 15fps)"
         required: true

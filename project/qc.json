@@ -1,24 +1,15 @@
 {
  "kotak": {
-  "setJalanSubuh": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setDesaFajar": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setDapur": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setRakKaleng": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setTerasHujan": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setGerbangSekolah": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setJalanHujan": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setKamarMalam": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setMejaMakan": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setTerasKalender": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setTokoSepatu": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setAulaPanggung": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setAulaKursi": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setTerasSenja": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setTerasHangat": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setCallbackFajar": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setThumbBapak": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setPasar": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setSumur": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
-  "setThumbIbu": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya."
+  "setHalteNagoro": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setDesaNagoro": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setSenjaNagoro": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setPetaNagoro": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setDesaDulu": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setKebunNagoro": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setBonekaPertama": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setTetanggaNagoro": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setSekolahNagoro": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setKelasNagoro": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya.",
+  "setKelasSenja": "Set lokasi background desa/ruangan: bidang tanah jalan sawah dinding lantai memang datar; elemen khasnya benda 3D di atasnya."
  }
 }

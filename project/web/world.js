@@ -4,11 +4,14 @@
 // T = detik mulai tiap shot (ditulis ulang buat-story.py dari timing.json).
 import { alat, muatTekstur } from './world-tools.js';
 export { muatTekstur };
-const T = [0,3.98,7.99,12.46,16.51,20.68,24.35,28.23,31.37,34.88,39.95,43.4,47.54,51.67,56.48,59.78,65.54]; // TIMING
+const T = [0,3.87,8.6,13.94,17.87,25.68,29.69,34.25,39.47,44.28,48.34,53.39,57.82,63.3,68.1,72.66,76.88,81.77,86.81]; // TIMING Nagoro pra-batch
 
 export function bangun(scene) {
   const A = alat(scene);
   latar(A);
+  papanAngka(A, 'signNagoro', 'NAGORO\nTOKUSHIMA', '#14532d', '#ffffff');
+  papanAngka(A, 'sign350', '350 BONEKA\n25 WARGA', '#7a1010', '#ffd92e');
+  papanAngka(A, 'sign2012', 'SEKOLAH\nTUTUP 2012', '#17365e', '#ffffff');
   papanAngka(A, 'signKaleng', 'KALENG\nSEKOLAH', '#14532d', '#ffd92e');
   papanAngka(A, 'signPayung', 'HUJAN\nSORE', '#2a4a6a', '#ffffff');
   papanAngka(A, 'signLomba', 'JUARA\nKELAS', '#17365e', '#ffd92e');
@@ -515,787 +518,188 @@ function latar(A) {
     burung(g, 7, 11);
   };
 
-  // S1 jalan subuh: jalan basah menuju desa, matahari baru naik
-  { const g = pr('setJalanSubuh');
-    langit(g, ['#24365e', '#6a4a7a', '#d85a3a', '#ff9a3a']);
-    matahari(g, 6.5, 5.6, -54, 2.0);
-    gunung(g);
-    jalanBasah(g, { lebar: 7.2, genangan: 10 });
-    sawah(g, -12, -18, 13, 9);
-    rumah(g, -8.4, -16, 1.0, { jemuranX: -9.2 });
-    rumah(g, 9.0, -19, 0.88, { dinding: '#b8c8b0', jemuran: false });
-    pohon(g, -5.6, -11, 1.1); pohon(g, 6.8, -12, 1.0);
-    pisang(g, 10.6, -10, 0.95); pisang(g, -11, -11, 1.0);
-    pagarBambu(g, -6.6, -8.2, 8, 0.3); pagarBambu(g, 7.2, -8.8, 8, -0.25);
-    tiangListrik(g, 5.8, -13.5, [11.8, -21.5]); tiangListrik(g, 11.8, -21.5, null);
-    ayam(g, 3.6, -5.6, 0.9, '#c87a3a', -0.7);
-    ayam(g, -3.8, -6.4, 0.95, '#f2e8d8', 0.8);
-    burung(g, 6, 10.5);
-    const lent = lampuGantung(g, -4.4, 5.6, -8.5, 0.8, '#8a4a2e'); // lampu jalan desa
-    add(cy(0.07, 0.09, 5.6, 10), S('kayu', '#5e4030', 0.88), -4.4, 2.8, -8.5, g);
-    tiap(s => { if (!g.visible) return; lent.rotation.z = Math.sin(s.t * 1.1) * 0.05; });
+  // ===== NAGORO: boneka orang-orangan, halte, desa lembah =====
+  const jalanKering = (g, o = {}) => {
+    const tanah = K(g, 150, 0.12, 95, S('', o.tanah || '#4a7a3a', 0.9), 0, -0.07, -34); tanah.castShadow=false;
+    const jalan = K(g, 6.6, 0.14, 80, S('', o.jalan || '#8a8578', 0.85), 0, -0.04, -30); jalan.castShadow=false;
+    for (let i=0;i<8;i++) K(g, 0.28, 0.05, 1.6, S('', '#e8e0c8', 0.8), 0, 0.05, -4-i*4);
+    for (let i=0;i<40;i++){ const sx=i%2?1:-1, gx=sx*(3.8+rnd(i,71)*4.5), gz=-2.5-rnd(i,72)*24;
+      bola(g, S('', i%3?'#3f7a34':'#57a047', 0.9), gx, 0.16, gz, 0.34+rnd(i,73)*0.3, 0.26, 0.3);
+      if(i%4===0) bola(g, S('', ['#ff5a7a','#ffd92e','#ff8ac2','#ffffff'][i%4], 0.6), gx+0.2, 0.42, gz+0.15, 0.11,0.11,0.11); }
+  };
+  const boneka = (g, x, z, sk, baju, o = {}) => {
+    const q = G(x, o.y || 0, z, g); q.scale.setScalar(sk); if (o.ry) q.rotation.y = o.ry;
+    const kulit = o.kulit || '#e8c39a';
+    bola(q, S('', baju, 0.9), 0, 1.05, 0, 0.52, 0.72, 0.4);              // badan empuk
+    bola(q, S('', kulit, 0.85), 0, 2.02, 0, 0.42, 0.46, 0.4);           // kepala kain
+    bola(q, S('', '#2a2118', 0.6), -0.15, 2.08, 0.38, 0.045, 0.06, 0.03); // mata kancing
+    bola(q, S('', '#2a2118', 0.6), 0.15, 2.08, 0.38, 0.045, 0.06, 0.03);
+    bola(q, S('', '#c86a5a', 0.7), 0, 1.88, 0.4, 0.09, 0.035, 0.03);    // mulut jahit
+    for (const d of [-1, 1]) { // lengan kain menjuntai
+      const a = add(cy(0.11, 0.09, 0.95, 20), S('', baju, 0.9), d * 0.58, 1.15, 0.05, q, [0.15, 0, d * 0.35]);
+      bola(q, S('', kulit, 0.85), d * 0.74, 0.72, 0.12, 0.13, 0.15, 0.13);
+    }
+    if (o.duduk) { for (const d of [-1, 1]) add(cy(0.13, 0.11, 0.8, 20), S('', o.celana || '#4a4a6a', 0.9), d * 0.24, 0.42, 0.42, q, [1.25, 0, 0]); }
+    else for (const d of [-1, 1]) add(cy(0.14, 0.12, 0.85, 20), S('', o.celana || '#4a4a6a', 0.9), d * 0.24, 0.42, 0, q);
+    if (o.topi) { const t = add(cy(0.08, 0.55, 0.34, 28), S('', o.topi, 0.85), 0, 2.48, 0, q, [0.08, 0, 0.1]); t.castShadow = false; }
+    if (o.kerudung) bola(q, S('', o.kerudung, 0.9), 0, 2.14, -0.1, 0.5, 0.55, 0.48);
+    if (o.tas) bola(q, S('', o.tas, 0.85), 0.82, 0.55, 0.25, 0.3, 0.38, 0.22);
+    return q;
+  };
+  const halte = (g, x, z, sk = 1) => {
+    const q = G(x, 0, z, g); q.scale.setScalar(sk);
+    for (const d of [-1, 1]) add(cy(0.09, 0.11, 3.4, 18), S('kayu', '#6e4a2a', 0.9), d * 2.1, 1.7, 0, q);
+    const atap = K(q, 5.6, 0.22, 2.6, S('', '#8a4a3a', 0.8), 0, 3.55, 0.2, [0.1, 0, 0]); atap.castShadow = false;
+    K(q, 5.6, 0.14, 2.7, S('', '#6e382c', 0.85), 0, 3.38, 0.2, [0.1, 0, 0]);
+    K(q, 4.4, 0.16, 0.85, S('kayu', '#a87c4c', 0.85), 0, 0.95, 0);       // bangku
+    K(q, 4.4, 0.7, 0.14, S('kayu', '#96703f', 0.85), 0, 1.45, -0.42);    // sandaran
+    for (const d of [-1, 1]) K(q, 0.18, 0.95, 0.7, S('kayu', '#6e4a2a', 0.9), d * 1.9, 0.48, 0);
+    add(cy(0.05, 0.06, 2.6, 14), S('', '#5a5a6a', 0.6), 2.9, 1.3, 0.6, q); // tiang papan bus
+    const pp = add(pl(1.15, 0.85), papan('BUS', 512, 384, '#f2ead8', '#2a4a6a', 190, { tepi: '#2a4a6a' }), 2.9, 2.75, 0.68, q);
+    pp.castShadow = false;
+    return q;
+  };
+  const sungai = (g, x, z, ry = 0.5) => {
+    const q = G(x, 0, z, g); q.rotation.y = ry;
+    const air = K(q, 4.2, 0.1, 70, S('', '#5a9ec8', 0.12, { m: 0.15, em: '#ff9a3a', ei: 0.22 }), 0, 0.02, -22);
+    air.castShadow = false; air.material.userData.lantai = 1;
+    for (let i = 0; i < 14; i++) bola(q, S('', '#cfe8f7', 0.2, { tr: 0.55, em: '#ffffff', ei: 0.5 }),
+      (rnd(i, 91) - 0.5) * 3.2, 0.1, -4 - i * 3.6, 0.5 + rnd(i, 92) * 0.7, 0.03, 1.1);
+    for (let i = 0; i < 20; i++) bola(q, S('', '#8a8a7a', 0.9), (i % 2 ? 2.4 : -2.4) + (rnd(i, 93) - 0.5), 0.14, -3 - i * 2.8, 0.34, 0.24, 0.3);
+  };
+  const ladangBoneka = (g) => {
+    sawah(g, -13, -17, 13, 9); sawah(g, 13.5, -20, 12, 8);
+    const warna = ['#c85a7a', '#5a7ac8', '#e8a83a', '#6aa85a', '#9a6ac8', '#c86a4a', '#4a9a9a', '#d8d0c0'];
+    for (let i = 0; i < 16; i++) { // boneka di ladang/jalan/tepi sungai, diam total
+      const sisi = i % 2 ? 1 : -1;
+      boneka(g, sisi * (4.6 + rnd(i, 95) * 6.5), -6.5 - rnd(i, 96) * 15, 0.82 + rnd(i, 97) * 0.3,
+        warna[i % 8], { ry: (rnd(i, 98) - 0.5) * 0.9, topi: i % 3 ? '#e8d8a8' : null, kerudung: i % 4 === 0 ? '#d88aa8' : null });
+    }
+  };
+  // N1 halte pagi: boneka menunggu bus, host datang
+  { const g = pr('setHalteNagoro');
+    langit(g, ['#3a5a9a', '#7a9ac8', '#c8d8e8', '#ffe0b8']);
+    matahari(g, -9, 8.5, -54, 1.9);
+    gunung(g, { lapis: [['#5a7a9a', -52, 16], ['#466a5a', -44, 12], ['#33523e', -36, 9]] });
+    jalanKering(g, { tanah: '#4a7a3a', jalan: '#8a8578' });
+    halte(g, 1.25, -7.5, 1.0);
+    boneka(g, 2.05, -7.3, 0.95, '#d88aa8', { y: 0.62, duduk: true, topi: '#ffd92e', tas: '#c85a4a', ry: -0.15 });
+    boneka(g, -4.9, -9.5, 0.9, '#5a7ac8', { topi: '#e8d8a8', ry: 0.3 });
+    rumah(g, -9.5, -17, 0.95, { dinding: '#e8dcc8', jemuran: false });
+    rumah(g, 10.5, -19, 0.85, { dinding: '#d8c8b0', jemuran: false });
+    pohon(g, -6.2, -11, 1.15); pohon(g, 7.6, -12.5, 1.0, '#3a7a34'); pohon(g, -12, -14, 1.3);
+    pagarBambu(g, -6.8, -8.8, 8, 0.25); tiangListrik(g, 6.2, -13.5, [12, -21]); tiangListrik(g, 12, -21, null);
+    burung(g, 5, 11);
   }
-  // S2 desa fajar patokan lengkap
-  { const g = pr('setDesaFajar'); desaFajar(g); }
-  // S3 dapur pagi: tungku, panci uap, kotak bekal, piring kosong, rak bumbu, kaleng
-  { const g = pr('setDapur');
-    ruangan(g, { dinding: '#b89a6a', lantai: '#8a6844', jendelaX: [-5.2, 5.2], jendelaWarna: '#ffb84a', tirai: '#3a8a7a', karpet: '#a83a3a' });
-    lampuGantung(g, 0, 8.2, -8.5, 1.05, '#c85a2e');
-    // tungku bata + api
-    const tungku = G(-3.6, 0, -10.8, g);
-    K(tungku, 2.6, 1.5, 2.0, S('', '#9a5a42', 0.9), 0, 0.75, 0);
-    for (let i = 0; i < 4; i++) K(tungku, 2.64, 0.09, 2.04, S('', '#7a4230', 0.9), 0, 0.35 + i * 0.36, 0);
-    bola(tungku, S('', '#1c1008', 0.95), 0, 0.62, 1.0, 0.62, 0.55, 0.18); // mulut tungku
-    const api = [];
-    for (let i = 0; i < 6; i++) {
-      const f = bola(tungku, unik(i % 2 ? '#ff9a2a' : '#ffd92e', 0.85, '#ff7a1e', 1.9),
-        (i - 2.5) * 0.2, 0.55, 1.12, 0.17, 0.42, 0.14);
-      api.push(f);
-    }
-    for (const [lx, rz] of [[-0.4, 0.5], [0.35, -0.4], [0, 0.1]])
-      add(cy(0.09, 0.11, 1.1, 10), S('kayu', '#4e3420', 0.9), lx, 0.34, 1.15, tungku, [Math.PI / 2.3, 0, rz]);
-    add(cy(0.85, 0.72, 0.75, 24), S('', '#3a3f47', 0.35, { m: 0.6 }), 0, 1.9, 0, tungku); // panci besar
-    add(tor(0.85, 0.06, Math.PI * 2, 28), S('', '#8a99a8', 0.3, { m: 0.7 }), 0, 2.28, 0, tungku, [Math.PI / 2, 0, 0]);
-    bola(tungku, S('', '#fff6e0', 0.85), 0, 2.3, 0, 0.78, 0.16, 0.78); // nasi
-    uap(g, -3.6, 2.45, -10.8, 1.25, 7);
-    add(cy(0.22, 0.28, 3.6, 14), S('', '#8a7a66', 0.85), 0.95, 3.2, -0.6, tungku); // cerobong asap
-    uap(g, -2.65, 5.1, -11.4, 1.5, 5);
-    // meja dapur: kotak bekal biru beruap, piring kosong, teko
-    meja(g, 2.6, 0, -9.6, 1.25);
-    const bekal = G(1.7, 1.82, -9.4, g);
-    K(bekal, 1.15, 0.42, 0.82, S('', '#2e7ac8', 0.4), 0, 0.21, 0);
-    K(bekal, 1.22, 0.16, 0.88, S('', '#57b8e8', 0.4), 0, 0.5, 0);
-    add(tor(0.34, 0.05, Math.PI, 20), S('', '#17365e', 0.5), 0, 0.58, 0, bekal);
-    bola(bekal, S('', '#fff6e0', 0.85), -0.28, 0.6, 0, 0.3, 0.13, 0.3);
-    bola(bekal, S('', '#57b84a', 0.8), 0.3, 0.6, 0.1, 0.24, 0.12, 0.24);
-    bola(bekal, S('', '#ffb84a', 0.8), 0.28, 0.62, -0.22, 0.2, 0.12, 0.2);
-    uap(g, 1.7, 2.55, -9.4, 0.95, 6);
-    for (const [px, pz] of [[3.5, -9.2], [4.35, -9.9]]) { // piring kosong
-      add(cy(0.52, 0.34, 0.12, 26), S('', '#f2ecd8', 0.35), px, 1.88, pz, g);
-      add(tor(0.46, 0.035, Math.PI * 2, 28), S('', '#3a7ac8', 0.4), px, 1.95, pz, g, [Math.PI / 2, 0, 0]);
-    }
-    const teko = G(3.1, 1.82, -10.3, g);
-    bola(teko, S('', '#c85a2e', 0.4, { m: 0.3 }), 0, 0.34, 0, 0.44, 0.38, 0.44);
-    add(cy(0.05, 0.13, 0.55, 12), S('', '#c85a2e', 0.4), 0.48, 0.42, 0, teko, [0, 0, -0.8]);
-    add(tor(0.3, 0.05, Math.PI, 18), S('', '#5e4030', 0.6), -0.42, 0.42, 0, teko, [0, 0, Math.PI / 2]);
-    uap(g, 3.65, 2.6, -10.3, 0.6, 4);
-    kaleng(g, 4.9, 1.82, -9.5, 0.85, 0.3);
-    kursi(g, 1.2, 0, -7.6, 1.05, 0.25); kursi(g, 4.1, 0, -7.7, 1.05, -0.2);
-    // rak bumbu di dinding
-    const rak = G(0.2, 4.6, -14.35, g);
-    for (let t = 0; t < 2; t++) {
-      K(rak, 4.6, 0.16, 0.85, S('kayu', '#6e4a2c', 0.88), 0, t * 1.35, 0);
-      const warnaBotol = ['#e02a2a', '#ffd92e', '#57b84a', '#ff8a3a', '#8a4a2e', '#c84a7a'];
-      for (let i = 0; i < 6; i++) {
-        const bx2 = -1.9 + i * 0.76;
-        add(cy(0.2, 0.24, 0.72 + (i % 3) * 0.16, 16), S('', warnaBotol[(i + t * 3) % 6], 0.35), bx2, 0.45 + t * 1.35, 0, rak);
-        add(cy(0.13, 0.13, 0.16, 12), S('', '#3a2a1a', 0.6), bx2, 0.9 + (i % 3) * 0.16 + t * 1.35, 0, rak);
-        K(rak, 0.3, 0.3, 0.04, S('', '#fff3d6', 0.8), bx2, 0.45 + t * 1.35, 0.24);
-      }
-    }
-    // gantungan panci + bawang
-    tali(g, [-6.8, 6.4, -14.3], [-3.4, 6.4, -14.3], 0.04, '#5e4030');
-    for (let i = 0; i < 3; i++) {
-      const px = -6.3 + i * 1.15;
-      add(cy(0.42, 0.36, 0.5, 20), S('', '#8a99a8', 0.3, { m: 0.65 }), px, 5.75, -14.3, g);
-      add(cy(0.04, 0.04, 0.45, 8), S('', '#3a3f47', 0.5), px, 6.2, -14.3, g);
-    }
-    for (let i = 0; i < 5; i++) bola(g, S('', i % 2 ? '#e8d8f0' : '#c85a3a', 0.7), 6.6, 5.9 - i * 0.34, -14.25, 0.17, 0.2, 0.17);
-    potBunga(g, -6.4, 0, -8.2, 1.1, '#ff5a7a');
-    tiap(s => { if (!g.visible) return;
-      api.forEach((f, i) => { const p = 1 + Math.sin(s.t * 11 + i * 1.9) * 0.3;
-        f.scale.set(0.17 * p, 0.42 * (1 + Math.sin(s.t * 13 + i) * 0.35), 0.14); }); });
+  // N2 reveal desa: boneka di mana-mana
+  { const g = pr('setDesaNagoro');
+    langit(g, ['#3a5a9a', '#8ab0d8', '#d8e8f0', '#ffe8c8']);
+    matahari(g, 10, 9.5, -54, 1.8);
+    gunung(g, { lapis: [['#5a7a9a', -52, 17], ['#466a5a', -44, 12.5], ['#2e4f3a', -36, 9]] });
+    jalanKering(g, { tanah: '#45753a', jalan: '#8a8578' });
+    sungai(g, 9.5, -4, 0.42);
+    halte(g, -4.2, -10.5, 0.85);
+    boneka(g, -3.6, -10.3, 0.8, '#d88aa8', { y: 0.53, duduk: true, topi: '#ffd92e', tas: '#c85a4a' });
+    ladangBoneka(g);
+    rumah(g, -10.5, -18, 0.95, { dinding: '#e8dcc8', jemuran: false });
+    rumah(g, 11, -22, 0.8, { dinding: '#d8c8b0', jemuran: false });
+    rumah(g, -7, -26, 0.7, { dinding: '#c8d4c0', jemuran: false });
+    pohon(g, -6.5, -12, 1.2); pohon(g, 6.8, -14, 1.05, '#3a7a34'); pohon(g, -13, -15, 1.35); pohon(g, 14, -16, 1.2);
+    tiangListrik(g, -5.8, -14, [-11, -22]); tiangListrik(g, -11, -22, null);
+    burung(g, 7, 12);
   }
-  // S4 rak kaleng besar: koin jatuh, buku, foto keluarga
-  { const g = pr('setRakKaleng');
-    ruangan(g, { dinding: '#c8a878', jendelaX: [-6], jendelaWarna: '#ffb84a', tirai: '#c84a5a', karpet: '#2e6a6a' });
-    lampuGantung(g, -2.5, 8.2, -8, 1.0, '#2e6a6a');
-    // rak kayu besar tengah-belakang
-    const rak = G(0.6, 0, -11.6, g);
-    for (const sx of [-3.4, 3.4]) K(rak, 0.34, 6.4, 1.5, S('kayu', '#6e4a2c', 0.88), sx, 3.2, 0);
-    for (let t = 0; t < 4; t++) K(rak, 7.1, 0.24, 1.6, S('kayu', '#7a5230', 0.88), 0, 0.35 + t * 1.85, 0);
-    K(rak, 7.3, 0.3, 1.75, S('kayu', '#5e3d24', 0.88), 0, 6.55, 0);
-    kaleng(rak, 0, 2.32, 0.25, 2.5, 0.55); // kaleng SEKOLAH besar tengah
-    kaleng(rak, -2.55, 0.47, 0.2, 1.15, 0.25);
-    kaleng(rak, 2.6, 0.47, 0.2, 1.15, 0.4);
-    // buku-buku tegak di rak bawah & atas
-    const warnaBuku = ['#c84a3a', '#2e7ac8', '#57b84a', '#ffd92e', '#8a4ac8', '#ff8a3a', '#2e6a6a'];
-    for (let i = 0; i < 7; i++)
-      K(rak, 0.34, 1.25 + (i % 3) * 0.14, 0.85, S('', warnaBuku[i], 0.75), -1.55 + i * 0.42, 1.1, 0.1, [0, 0, i === 6 ? -0.16 : 0]);
-    for (let i = 0; i < 6; i++)
-      K(rak, 0.32, 1.15 + (i % 2) * 0.2, 0.8, S('', warnaBuku[(i + 3) % 7], 0.75), 1.55 + i * 0.4, 4.75, 0.1);
-    buku(rak, -2.5, 4.17, 0.25, 1.5, '#c84a3a', 0.2);
-    buku(rak, -2.45, 4.45, 0.25, 1.35, '#2e7ac8', -0.12);
-    // foto keluarga berbingkai di rak atas kiri + dinding kanan
-    const foto = (parent, x, y, z, sk, ry = 0) => {
-      const q = G(x, y, z, parent); q.scale.setScalar(sk); q.rotation.y = ry;
-      K(q, 1.5, 1.15, 0.1, S('kayu', '#8a5f34', 0.7), 0, 0, 0);
-      K(q, 1.3, 0.95, 0.06, S('', '#bfe0f7', 0.6, { em: '#ffb84a', ei: 0.25 }), 0, 0, 0.05);
-      bola(q, S('', '#ffd92e', 0.5, { em: '#ffb92e', ei: 0.7 }), 0.42, 0.3, 0.1, 0.16, 0.16, 0.05);
-      bola(q, S('', '#57b84a', 0.8), 0, -0.36, 0.09, 0.62, 0.16, 0.04);
-      for (const [fx, fh, fc] of [[-0.32, 0.52, '#2e6a6a'], [0.02, 0.42, '#e02a4a'], [0.3, 0.3, '#ffd92e']]) {
-        bola(q, S('', '#e8b88a', 0.7), fx, fh - 0.28, 0.11, 0.11, 0.11, 0.05);
-        K(q, 0.2, fh * 0.72, 0.05, S('', fc, 0.7), fx, fh * 0.36 - 0.36, 0.11);
-      }
-      return q;
-    };
-    foto(rak, -2.45, 5.0, 0.35, 1.05);
-    foto(g, 5.6, 5.6, -14.55, 1.7);
-    foto(g, 5.6, 3.7, -14.55, 1.15);
-    // koin jatuh ke kaleng besar (animasi prog shot 4 = indeks 3)
-    const koinJatuh = [];
-    for (let i = 0; i < 7; i++) koinJatuh.push(koin(g, 0.6, 7.6, -11.35, 1.5));
-    const kilau = bola(g, S('', '#ffd92e', 0.3, { tr: 0.35, em: '#ffb92e', ei: 1.4 }), 0.6, 5.9, -11.2, 1.3, 0.5, 0.6);
-    meja(g, -4.6, 0, -8.6, 1.1, 0.3);
-    buku(g, -4.9, 1.6, -8.5, 1.3, '#57b84a', 0.4);
-    kursi(g, -4.2, 0, -6.9, 1.05, 2.8);
-    potBunga(g, 5.2, 0, -8.4, 1.2, '#ff8ac2');
-    tiap(s => { if (!g.visible) return; const u = prog(s, 3);
-      koinJatuh.forEach((k, i) => {
-        const v = clamp01(u * 1.5 - i * 0.09);
-        k.position.set(0.6 + Math.sin(i * 2.4) * 0.35 * (1 - v), 7.7 - v * v * 1.95, -11.35);
-        k.rotation.set(Math.PI / 2.4 + s.t * 6 + i, 0.3 + s.t * 4, 0);
-        const sc = v >= 1 ? Math.max(0.01, 1.5 - (u * 1.5 - i * 0.09 - 1) * 4) : 1.5;
-        k.scale.setScalar(Math.max(0.01, sc));
-      });
-      const p = 1 + Math.sin(s.t * 5) * 0.18;
-      kilau.scale.set(1.3 * p, 0.5 * p, 0.6); });
-  }
-  // S5 teras hujan: rumah besar, 3 payung warna goyang, hujan deras
-  { const g = pr('setTerasHujan');
-    langit(g, ['#2a3648', '#3f4f66', '#5a6d84', '#7a8a9a']);
-    gunung(g, { lapis: [['#3f4f66', -52, 14], ['#33455a', -44, 11], ['#2a4038', -36, 8]] });
-    jalanBasah(g, { tanah: '#35502c', jalan: '#54402c', kilau: '#bcd4ea', genangan: 12 });
-    rumah(g, 0, -16.5, 1.35, { jemuranX: 5.6 });
-    rumah(g, -12.5, -21, 0.9, { dinding: '#a8b8a0', jemuran: false });
-    rumah(g, 12.8, -22, 0.85, { dinding: '#c8b8a8', jemuran: false });
-    pohon(g, -7.2, -11.5, 1.2, '#2a5a34'); pohon(g, 7.6, -12, 1.05, '#2a5a34');
-    pisang(g, -10.6, -10, 1.05); pisang(g, 10.8, -10.5, 0.95);
-    pagarBambu(g, -6.4, -8.4, 8, 0.3); pagarBambu(g, 6.8, -8.6, 8, -0.3);
-    tiangListrik(g, 5.9, -13.5, [12, -21]); tiangListrik(g, 12, -21, null);
-    hujan(g, 150, { lebar: 30, z: -6 });
-    const payungs = [
-      payung(g, -3.3, 2.5, -8.6, 1.05, '#e02a4a', { rz: 0.14 }),
-      payung(g, 3.5, 2.7, -8.9, 1.1, '#2e7ac8', { rz: -0.12 }),
-      payung(g, 0.2, 3.1, -10.6, 0.95, '#57b84a', { rz: 0.08 }),
-    ];
-    const ciprat = [];
-    for (let i = 0; i < 10; i++) {
-      const q = add(tor(0.3, 0.03, Math.PI * 2, 26), unik('#d8ecff', 0.65, '#a8cce8', 0.6),
-        (rnd(i, 121) - 0.5) * 9, 0.09, -4 - rnd(i, 122) * 7, g, [Math.PI / 2, 0, 0]);
-      q.castShadow = false; ciprat.push(q);
-    }
-    tiap(s => { if (!g.visible) return;
-      payungs.forEach((p, i) => { p.rotation.z = [0.14, -0.12, 0.08][i] + Math.sin(s.t * 2.2 + i * 2.1) * 0.09;
-        p.position.y = [2.5, 2.7, 3.1][i] + Math.sin(s.t * 2.8 + i * 1.7) * 0.09; });
-      ciprat.forEach((q, i) => { const u = (s.t * 1.6 + i * 0.37) % 1;
-        q.scale.set(0.4 + u * 1.5, 0.55 * (0.4 + u * 1.5), 1); q.material.opacity = 0.65 * (1 - u); }); });
-  }
-  // S6 gerbang SEKOLAH DASAR + gedung + bendera + 2 motor lewat
-  { const g = pr('setGerbangSekolah');
-    langit(g, ['#3a6ab8', '#7ab8e8', '#c8e4f7', '#ffe0b8']);
-    matahari(g, -11, 10.5, -54, 2.0);
-    gunung(g, { lapis: [['#7a9ac8', -52, 13], ['#5a8a7a', -44, 10], ['#3f7a4a', -36, 7.5]] });
-    jalanBasah(g, { tanah: '#57a047', jalan: '#9a8a76', kilau: '#fff0b8', genangan: 3 });
-    // gedung sekolah dua lantai
-    const sekolah = G(0, 0, -24, g);
-    K(sekolah, 17, 7.6, 5.5, S('', '#f2e4c8', 0.9), 0, 3.8, 0);
-    K(sekolah, 17.4, 0.7, 5.9, S('', '#c84a3a', 0.85), 0, 7.85, 0);
-    for (const sx of [-1, 1]) K(sekolah, 9.8, 0.35, 6.6, S('', '#a83a2e', 0.85), sx * 4.35, 9.15, 0, [0, 0, sx * -0.34]);
-    add(cy(0.24, 0.24, 6.8, 12), S('', '#8a2e24', 0.85), 0, 10.55, 0, sekolah, [Math.PI / 2, 0, 0]);
-    K(sekolah, 17.2, 0.45, 5.7, S('', '#2e7ac8', 0.8), 0, 4.15, 0);
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) {
-      const wx = -6.9 + i * 2.76, wy = 2.3 + r * 3.5;
-      if (r === 0 && i >= 2 && i <= 3) continue;
-      K(sekolah, 1.6, 1.9, 0.18, S('', '#5e4030', 0.88), wx, wy, 2.8);
-      K(sekolah, 1.36, 1.66, 0.1, S('', '#a8d8f0', 0.25, { em: '#c8ecff', ei: 0.55 }), wx, wy, 2.88);
-      K(sekolah, 0.09, 1.66, 0.12, S('', '#5e4030', 0.88), wx, wy, 2.92);
-      potBunga(sekolah, wx, wy - 1.25, 2.95, 0.55, '#ff5a7a');
-    }
-    K(sekolah, 2.6, 3.3, 0.22, S('kayu', '#5e7a6a', 0.85), 0, 1.65, 2.82); // pintu utama
-    K(sekolah, 0.12, 3.3, 0.26, S('', '#3f5a4c', 0.85), 0, 1.65, 2.84);
-    papanTeks(sekolah, 0, 6.35, 2.95, 1.05, 'SD NEGERI\nHARAPAN', '#17365e', '#ffffff', 0, 128);
-    // gerbang: dua pilar + papan SEKOLAH DASAR + pagar besi
-    for (const sx of [-1, 1]) {
-      K(g, 0.95, 4.6, 0.95, S('', '#c84a3a', 0.85), sx * 4.3, 2.3, -13.5);
-      K(g, 1.25, 0.4, 1.25, S('', '#f2e4c8', 0.85), sx * 4.3, 4.8, -13.5);
-      bola(g, S('', '#ffd92e', 0.4, { m: 0.5 }), sx * 4.3, 5.3, -13.5, 0.34, 0.34, 0.34);
-      for (let i = 0; i < 7; i++)
-        add(cy(0.05, 0.05, 2.3, 8), S('', '#2e5a4a', 0.5, { m: 0.4 }), sx * (5.1 + i * 0.72), 1.15, -13.5, g);
-      add(cy(0.045, 0.045, 4.6, 8), S('', '#2e5a4a', 0.5), sx * 7.25, 2.05, -13.5, g, [0, 0, Math.PI / 2]);
-      add(cy(0.045, 0.045, 4.6, 8), S('', '#2e5a4a', 0.5), sx * 7.25, 0.55, -13.5, g, [0, 0, Math.PI / 2]);
-      const daunPintu = G(sx * 3.8, 0, -13.5, g); daunPintu.rotation.y = sx * -0.55; // pintu gerbang terbuka
-      for (let i = 0; i < 5; i++)
-        add(cy(0.045, 0.045, 2.5, 8), S('', '#2e7ac8', 0.45, { m: 0.4 }), sx * (0.35 + i * 0.68), 1.25, 0, daunPintu);
-      add(cy(0.04, 0.04, 3.2, 8), S('', '#2e7ac8', 0.45), sx * 1.7, 2.25, 0, daunPintu, [0, 0, Math.PI / 2]);
-      add(cy(0.04, 0.04, 3.2, 8), S('', '#2e7ac8', 0.45), sx * 1.7, 0.4, 0, daunPintu, [0, 0, Math.PI / 2]);
-    }
-    papanTeks(g, 0, 5.35, -13.5, 1.25, 'SEKOLAH DASAR', '#14532d', '#ffd92e', 0, 118);
-    // tiang bendera merah putih berkibar
-    add(cy(0.07, 0.1, 9.2, 12), S('', '#e8e2d4', 0.4, { m: 0.5 }), 6.8, 4.6, -17, g);
-    bola(g, S('', '#ffd92e', 0.3, { m: 0.7 }), 6.8, 9.35, -17, 0.18, 0.18, 0.18);
-    K(g, 1.3, 0.8, 1.3, S('', '#c8bfae', 0.9), 6.8, 0.4, -17);
-    const bendera = [];
-    for (let i = 0; i < 6; i++) {
-      const seg = G(6.88 + i * 0.52, 8.55, -17, g);
-      K(seg, 0.54, 0.72, 0.05, S('', '#e02a2a', 0.85, { ds: 1 }), 0.26, 0.36, 0);
-      K(seg, 0.54, 0.72, 0.05, S('', '#ffffff', 0.85, { ds: 1 }), 0.26, -0.36, 0);
-      bendera.push(seg);
-    }
-    pohon(g, -8.6, -15, 1.2); pohon(g, 10.4, -16, 1.1);
-    pisang(g, -11, -12, 0.95);
-    pagarBambu(g, -7.6, -9, 7, 0.35);
-    burung(g, 5, 12);
-    // 2 motor lewat berlawanan (animasi prog shot 6 = indeks 5)
-    const m1 = motor(g, -16, 0.05, -8.2, 1.05, '#c82a3a', 1);
-    const m2 = motor(g, 16, 0.05, -10.4, 0.92, '#2e7ac8', -1);
-    tiap(s => { if (!g.visible) return; const u = prog(s, 5);
-      const v1 = clamp01(u * 1.25), v2 = clamp01(u * 1.25 - 0.22);
-      m1.position.x = -16 + v1 * 33; m1.position.y = 0.05 + Math.abs(Math.sin(s.t * 14)) * 0.045;
-      m2.position.x = 16 - v2 * 33; m2.position.y = 0.05 + Math.abs(Math.sin(s.t * 13 + 2)) * 0.045;
-      m1.userData.roda.forEach(w => { w.rotation.z = -s.t * 11; });
-      m2.userData.roda.forEach(w => { w.rotation.z = s.t * 11; });
-      bendera.forEach((seg, i) => { seg.rotation.y = Math.sin(s.t * 4.2 - i * 0.85) * (0.12 + i * 0.07);
-        seg.position.y = 8.55 + Math.sin(s.t * 4.2 - i * 0.85 + 1.2) * 0.07 * i; }); });
-  }
-  // S7 jalan hujan + payung kuning besar tengah atas + cipratan genangan
-  { const g = pr('setJalanHujan');
-    langit(g, ['#2e3c50', '#46586e', '#64788e', '#8a9aac']);
-    gunung(g, { lapis: [['#46586e', -52, 14], ['#3a4f5e', -44, 11], ['#2e4a3c', -36, 8]] });
-    jalanBasah(g, { tanah: '#35502c', jalan: '#4e3a28', kilau: '#ffe0a8', genangan: 14, lebar: 7.4 });
-    rumah(g, -8.8, -17, 1.05, { jemuran: false });
-    rumah(g, 9.2, -18.5, 0.95, { dinding: '#b8c8b0', jemuran: false });
-    rumah(g, -13.5, -25, 0.8, { jemuran: false });
-    pohon(g, -6, -11.5, 1.15, '#2a5a34'); pohon(g, 6.6, -12, 1.0, '#2a5a34');
-    pisang(g, 10.8, -10.5, 1.0); pisang(g, -11.2, -10.5, 0.95);
-    pagarBambu(g, -6.6, -8.4, 8, 0.3); pagarBambu(g, 7.0, -8.8, 8, -0.3);
-    tiangListrik(g, 5.7, -13.5, [11.6, -21]); tiangListrik(g, 11.6, -21, null);
-    hujan(g, 170, { lebar: 30, z: -5 });
-    const payungBesar = payung(g, 0.75, 3.7, -6.2, 1.3, '#ffd92e', { rz: 0.1 });
-    const ciprat = [];
-    for (let i = 0; i < 14; i++) {
-      const q = add(tor(0.32, 0.032, Math.PI * 2, 26), unik('#ffe8c8', 0.7, '#ffb84a', 0.7),
-        (rnd(i, 131) - 0.5) * 8.5, 0.09, -3.2 - rnd(i, 132) * 8, g, [Math.PI / 2, 0, 0]);
-      q.castShadow = false; ciprat.push(q);
-      for (let j = 0; j < 3; j++)
-        bola(g, S('', '#d8ecff', 0.3, { tr: 0.7 }), q.position.x + (j - 1) * 0.22, 0.3 + (j % 2) * 0.16, q.position.z, 0.05, 0.09, 0.05);
-    }
-    // tetes jatuh dari tepi payung
-    const tetesPayung = [];
-    for (let i = 0; i < 8; i++) {
-      const a = i / 8 * Math.PI * 2;
-      const q = bola(g, S('', '#cfe8ff', 0.25, { tr: 0.75, em: '#8fb8dd', ei: 0.6 }),
-        0.75 + Math.cos(a) * 2.45, 3.4, -6.2 + Math.sin(a) * 2.45, 0.055, 0.13, 0.055);
-      tetesPayung.push([q, a]);
-    }
-    tiap(s => { if (!g.visible) return;
-      payungBesar.rotation.z = 0.1 + Math.sin(s.t * 1.9) * 0.055;
-      payungBesar.position.y = 3.55 + Math.sin(s.t * 2.4) * 0.07;
-      ciprat.forEach((q, i) => { const u = (s.t * 1.9 + i * 0.31) % 1;
-        q.scale.set(0.35 + u * 1.7, 0.55 * (0.35 + u * 1.7), 1); q.material.opacity = 0.7 * (1 - u); });
-      tetesPayung.forEach(([q, a], i) => { const u = (s.t * 1.4 + i * 0.23) % 1;
-        q.position.y = 3.45 - u * 3.3; q.position.x = 0.75 + Math.cos(a) * (2.45 + u * 0.25); }); });
-  }
-  // S8 kamar malam: tempat tidur, meja sepatu bolong + kardus + benang, kaleng, bulan
-  { const g = pr('setKamarMalam');
-    ruangan(g, { dinding: '#6a5a78', lantai: '#6e4f30', jendelaX: [4.9], jendelaWarna: '#2a3a5e', tirai: '#3a4a8a', karpet: '#3a4a8a' });
-    bulan(g, 4.9, 5.6, -16.5, 0.85);
-    bintang(g, 16);
-    lampuGantung(g, -1.5, 8.2, -8.5, 0.95, '#8a6a2e');
-    // tempat tidur selimut biru
-    const tidur = G(-3.9, 0, -10.6, g); tidur.rotation.y = 0.12;
-    K(tidur, 4.6, 0.55, 2.3, S('kayu', '#6e4a2c', 0.88), 0, 0.55, 0);
-    K(tidur, 0.28, 2.3, 2.3, S('kayu', '#5e3d24', 0.88), -2.35, 1.35, 0);
-    K(tidur, 0.24, 1.3, 2.3, S('kayu', '#5e3d24', 0.88), 2.35, 0.85, 0);
-    for (const [lx, lz] of [[-2.1, -1], [2.1, -1], [-2.1, 1], [2.1, 1]])
-      add(cy(0.1, 0.12, 0.5, 10), S('kayu', '#4e3420', 0.88), lx, 0.25, lz, tidur);
-    K(tidur, 4.45, 0.42, 2.15, S('', '#f2ecd8', 0.92), 0, 1.02, 0); // kasur
-    const selimut = K(tidur, 3.1, 0.34, 2.25, S('', '#2e5aa8', 0.92), 0.62, 1.22, 0);
-    for (let i = 0; i < 4; i++) K(tidur, 0.24, 0.38, 2.28, S('', '#57b8e8', 0.92), -0.55 + i * 0.78, 1.23, 0);
-    bola(tidur, S('', '#fff6e0', 0.92), -1.75, 1.32, 0, 0.62, 0.24, 0.78); // bantal
-    bola(tidur, S('', '#ffd92e', 0.85), -1.15, 1.42, 0.55, 0.3, 0.3, 0.3); // boneka bola
-    bola(tidur, S('', '#e02a4a', 0.85), -1.15, 1.42, 0.55, 0.31, 0.12, 0.31);
-    // meja kerja: sepatu bolong, kardus, benang + jarum, gunting
-    meja(g, 3.4, 0, -10.2, 1.2, -0.15);
-    sepatu(g, 2.55, 1.78, -10.1, 1.25, '#4a3a30', 0.5, { bolong: true, sol: '#c8bfae', tali: '#e8dcc0' });
-    sepatu(g, 3.75, 1.78, -10.45, 1.25, '#4a3a30', 0.85, { sol: '#c8bfae', tali: '#e8dcc0' });
-    const kardus = G(4.85, 1.78, -9.9, g); kardus.rotation.y = -0.4;
-    K(kardus, 0.95, 0.7, 0.8, S('', '#b8905c', 0.92), 0, 0.35, 0);
-    K(kardus, 0.98, 0.1, 0.84, S('', '#a87f4e', 0.92), 0, 0.72, 0, [0, 0, 0.28]);
-    K(kardus, 0.5, 0.3, 0.04, S('', '#fff3d6', 0.85), 0, 0.38, 0.42);
-    const benang = G(3.15, 1.82, -9.55, g);
-    add(cy(0.17, 0.17, 0.42, 18), S('', '#e02a4a', 0.8), 0, 0.21, 0, benang);
-    for (let i = 0; i < 4; i++) add(tor(0.175, 0.028, Math.PI * 2, 20), S('', '#ff5a7a', 0.8), 0, 0.1 + i * 0.09, 0, benang, [Math.PI / 2, 0, 0]);
-    tali(g, [3.15, 2.1, -9.55], [2.75, 2.05, -9.95], 0.018, '#ff5a7a');
-    tali(g, [2.75, 2.05, -9.95], [2.6, 2.2, -10.05], 0.014, '#c8d4de'); // jarum
-    kaleng(g, 5.15, 0, -8.3, 1.05, 0.45);
-    kursi(g, 3.2, 0, -8.1, 1.1, 3.0);
-    buku(g, 1.9, 1.78, -10.5, 1.1, '#8a4ac8', 0.3);
-    // lemari + poster bulan bintang
-    const lemari = G(-7.3, 0, -12.6, g);
-    K(lemari, 2.2, 4.6, 1.3, S('kayu', '#7a5230', 0.88), 0, 2.3, 0);
-    K(lemari, 0.08, 4.2, 0.1, S('', '#4e3420', 0.88), 0, 2.3, 0.68);
-    for (const sx of [-1, 1]) bola(lemari, S('', '#ffd92e', 0.35, { m: 0.6 }), sx * 0.22, 2.3, 0.72, 0.08, 0.08, 0.08);
-    papanTeks(g, -1.2, 6.1, -14.6, 0.72, 'MIMPI\nBESAR', '#2a3a5e', '#ffd92e', 0, 150);
-    potBunga(g, 6.9, 0, -12.8, 1.0, '#8a6ae8');
-    const zzz = [];
-    for (let i = 0; i < 3; i++)
-      zzz.push(bola(g, S('', '#cfe0ff', 0.4, { tr: 0.75, em: '#a8c4ff', ei: 0.8 }), -5.6 + i * 0.45, 2.3 + i * 0.55, -10.2, 0.16 + i * 0.07, 0.16 + i * 0.07, 0.16));
-    tiap(s => { if (!g.visible) return;
-      selimut.position.y = 1.22 + Math.sin(s.t * 1.15) * 0.035; // napas tidur
-      zzz.forEach((q, i) => { const u = (s.t * 0.3 + i / 3) % 1;
-        q.position.y = 2.2 + u * 1.7; q.position.x = -5.7 + u * 1.1;
-        const sc = (0.14 + u * 0.2); q.scale.set(sc, sc, sc); }); });
+  // N3 senja halte: jeda diam hangat
+  { const g = pr('setSenjaNagoro');
+    langit(g, ['#3a3a6e', '#8a4a7a', '#e8763a', '#ffb84a']);
+    matahari(g, 5.5, 3.4, -54, 2.6);
+    gunung(g, { lapis: [['#4a4a7a', -52, 15], ['#3a4a5e', -44, 11.5], ['#2a4234', -36, 8.5]] });
+    jalanKering(g, { tanah: '#3a5f30', jalan: '#7a6a62' });
+    halte(g, 1.5, -8, 1.05);
+    boneka(g, 2.4, -7.8, 0.98, '#d88aa8', { y: 0.65, duduk: true, topi: '#ffd92e', tas: '#c85a4a', ry: -0.12 });
+    boneka(g, -4.6, -10, 0.9, '#5a7ac8', { topi: '#e8d8a8', ry: 0.35 });
+    boneka(g, 6.4, -12.5, 0.85, '#6aa85a', { kerudung: '#e8c8d8', ry: -0.3 });
+    rumah(g, -9.5, -17, 0.95, { dinding: '#d8c0a8', jemuran: false });
+    pohon(g, -6.2, -11, 1.15); pohon(g, 8, -13, 1.0, '#2e5f2c');
+    pagarBambu(g, -6.8, -8.8, 8, 0.25); tiangListrik(g, 6.2, -13.5, [12, -21]);
+    burung(g, 4, 10);
   }
 
-  // S9 meja makan: surat lomba terbuka, nasi uap, teh, papan LOMBA PUISI
-  { const g = pr('setMejaMakan');
-    ruangan(g, { dinding: '#c8a878', jendelaX: [-5.4, 5.4], jendelaWarna: '#ffb84a', tirai: '#c84a5a', karpet: '#a83a3a' });
-    lampuGantung(g, 0, 8.2, -8.8, 1.1, '#c85a2e');
-    papanTeks(g, 0, 6.3, -14.6, 0.95, 'BEKAL ANAK', '#17365e', '#ffd92e', 0, 132);
-    meja(g, 0, 0, -9.4, 1.45);
-    K(g, 4.4, 0.07, 2.2, S('', '#fff6e0', 0.92), 0, 2.1, -9.4); // taplak
-    for (const sx of [-1, 1]) K(g, 0.5, 0.07, 2.2, S('', '#c84a5a', 0.92), sx * 1.95, 2.11, -9.4);
-    // surat lomba terbuka tengah meja
-    const surat = G(0, 2.16, -9.15, g); surat.rotation.y = -0.08;
-    for (const sx of [-1, 1]) {
-      const hal = K(surat, 1.05, 0.045, 1.45, S('', '#fffdf2', 0.9), sx * 0.52, 0.05, 0, [0, 0, sx * -0.1]);
-      hal.castShadow = false;
-      for (let i = 0; i < 5; i++)
-        K(surat, 0.78 - (i % 2) * 0.18, 0.02, 0.09, S('', '#8a99a8', 0.8), sx * 0.52, 0.1, -0.48 + i * 0.24, [0, 0, sx * -0.1]);
-    }
-    bola(surat, S('', '#e02a2a', 0.5, { em: '#e02a2a', ei: 0.4 }), 0.55, 0.12, 0.5, 0.17, 0.05, 0.17); // stempel
-    K(surat, 0.72, 0.025, 0.2, S('', '#17365e', 0.7), -0.52, 0.11, -0.62, [0, 0, 0.1]);
-    const amplop = G(-1.75, 2.15, -9.7, g); amplop.rotation.y = 0.45;
-    K(amplop, 1.25, 0.05, 0.85, S('', '#f2e4c8', 0.9), 0, 0.03, 0);
-    K(amplop, 1.25, 0.04, 0.5, S('', '#e8d4ae', 0.9), 0, 0.1, -0.42, [-0.7, 0, 0]);
-    bola(amplop, S('', '#ffd92e', 0.5), 0.42, 0.08, 0.22, 0.14, 0.03, 0.17);
-    // hidangan: nasi uap, lauk, sayur, teh
-    const nasi = G(-1.55, 2.13, -8.75, g);
-    add(cy(0.62, 0.4, 0.34, 26), S('', '#2e7ac8', 0.4), 0, 0.17, 0, nasi);
-    bola(nasi, S('', '#fffdf2', 0.9), 0, 0.42, 0, 0.55, 0.3, 0.55);
-    uap(g, -1.55, 2.75, -8.75, 1.0, 6);
-    const lauk = G(1.6, 2.13, -8.8, g);
-    add(cy(0.66, 0.44, 0.16, 26), S('', '#f2ecd8', 0.35), 0, 0.08, 0, lauk);
-    for (let i = 0; i < 5; i++) bola(lauk, S('', i % 2 ? '#c87a3a' : '#a85a2e', 0.7),
-      Math.cos(i * 1.26) * 0.32, 0.24, Math.sin(i * 1.26) * 0.32, 0.2, 0.15, 0.2);
-    uap(g, 1.6, 2.5, -8.8, 0.7, 4);
-    const sayur = G(1.75, 2.13, -10.05, g);
-    add(cy(0.55, 0.38, 0.42, 24), S('', '#57b84a', 0.45), 0, 0.21, 0, sayur);
-    bola(sayur, S('', '#7ac74f', 0.8), 0, 0.45, 0, 0.48, 0.14, 0.48);
-    for (let i = 0; i < 4; i++) bola(sayur, S('', '#ff8a3a', 0.7), (rnd(i, 141) - 0.5) * 0.6, 0.54, (rnd(i, 142) - 0.5) * 0.6, 0.11, 0.08, 0.11);
-    uap(g, 1.75, 2.7, -10.05, 0.75, 5);
-    for (const [tx, tz] of [[-0.95, -10.25], [0.95, -10.3], [-2.15, -9.9]]) { // gelas teh
-      add(cy(0.21, 0.17, 0.42, 18), S('', '#c8ecff', 0.15, { tr: 0.45 }), tx, 2.35, tz, g);
-      add(cy(0.185, 0.16, 0.32, 18), S('', '#b85a1e', 0.3, { em: '#8a3a08', ei: 0.35 }), tx, 2.32, tz, g);
-      uap(g, tx, 2.62, tz, 0.42, 3);
-    }
-    kaleng(g, 2.5, 2.13, -9.35, 0.8, 0.55);
-    kursi(g, -1.5, 0, -7.3, 1.15, 0.15); kursi(g, 1.5, 0, -7.3, 1.15, -0.12);
-    kursi(g, -2.9, 0, -9.6, 1.15, Math.PI / 2.2); kursi(g, 2.9, 0, -9.6, 1.15, -Math.PI / 2.2);
-    potBunga(g, -5.6, 0, -8.6, 1.15, '#ff5a7a'); potBunga(g, 5.6, 0, -8.6, 1.15, '#ff9a3a');
-    tiap(s => { if (!g.visible) return;
-      surat.position.y = 2.16 + Math.max(0, Math.sin(s.t * 1.8)) * 0.03; });
+  // N4 peta lembah: papan NAGORO + sungai berkelok + gunung
+  { const g = pr('setPetaNagoro');
+    langit(g, ['#3a5a9a', '#8ab0d8', '#d8e8f0', '#ffe8c8']); matahari(g, -10, 9, -54, 1.8);
+    gunung(g, { lapis: [['#5a7a9a', -52, 17], ['#466a5a', -44, 12.5], ['#2e4f3a', -36, 9]] });
+    jalanKering(g, { tanah: '#45753a', jalan: '#8a8578' }); sungai(g, 8.5, -4, 0.5);
+    rumah(g, -9, -18, 0.9, { dinding: '#e8dcc8', jemuran: false }); rumah(g, 11, -21, 0.8, { dinding: '#d8c8b0', jemuran: false });
+    pohon(g, -6, -12, 1.2); pohon(g, 6.5, -13, 1.05, '#3a7a34'); burung(g, 6, 11);
   }
-  // S10 teras malam: bulan bintang, kalender 7 HARI bergetar, kaleng penuh, payung tertutup
-  { const g = pr('setTerasKalender');
-    langit(g, ['#141e38', '#1e2c4e', '#2e4066', '#3f5478']);
-    bulan(g, 10.5, 11.5, -52, 1.9);
-    bintang(g, 55);
-    gunung(g, { lapis: [['#2a3a58', -52, 14], ['#24344a', -44, 11], ['#1e362c', -36, 8]] });
-    jalanBasah(g, { tanah: '#2a4630', jalan: '#4e3a28', kilau: '#cfe0ff', genangan: 5 });
-    rumah(g, -1.5, -16.5, 1.3, { jemuranX: -9.6 });
-    rumah(g, 11.5, -21, 0.9, { dinding: '#a8b8a0', jemuran: false });
-    pohon(g, 6.8, -11.5, 1.1, '#1e4a2a'); pohon(g, -8.8, -12, 1.05, '#1e4a2a');
-    pisang(g, 10.4, -10.5, 0.95);
-    pagarBambu(g, 6.6, -8.6, 8, -0.3);
-    tiangListrik(g, 5.8, -13.5, [11.6, -21]); tiangListrik(g, 11.6, -21, null);
-    // kalender besar di tiang teras kanan, bergetar saat prog shot 10 (indeks 9)
-    const kalender = G(3.9, 3.6, -10.9, g); kalender.rotation.y = -0.18;
-    add(cy(0.09, 0.11, 5.4, 12), S('kayu', '#6e4a2c', 0.88), 0, -1.1, -0.25, kalender);
-    K(kalender, 2.1, 2.7, 0.14, S('', '#e02a2a', 0.7), 0, 0, 0);
-    const mukaKal = add(pl(1.92, 2.5), papan('7\nHARI', 512, 680, '#fff6e0', '#c81e1e', 210, { tepi: '#c81e1e' }), 0, 0, 0.1, kalender);
-    mukaKal.castShadow = false;
-    for (let i = 0; i < 7; i++) // tujuh kotak hari, dicoret berurutan
-      K(kalender, 0.2, 0.2, 0.05, S('', i < 4 ? '#c81e1e' : '#ffd92e', 0.6), -0.72 + i * 0.24, -1.12, 0.12);
-    kaleng(g, 2.2, 0, -8.6, 1.35, 1.0); // kaleng penuh
-    for (let i = 0; i < 6; i++) koin(g, 2.2 + (rnd(i, 151) - 0.5) * 1.3, 0.12, -7.7 + rnd(i, 152) * 0.5, 1.1);
-    payung(g, -4.6, 1.85, -9.6, 1.15, '#ffd92e', { tertutup: true, rz: 0.32 });
-    const lent = lampuGantung(g, -1.5, 5.1, -10.6, 0.85, '#8a4a2e');
-    ayam(g, -5.6, -6.4, 0.8, '#d8cbb2', 1.1);
-    const kunang = [];
-    for (let i = 0; i < 16; i++)
-      kunang.push(bola(g, unik('#d8ff8a', 0.9, '#b8e84a', 1.8), (rnd(i, 153) - 0.5) * 18, 0.8 + rnd(i, 154) * 2.6, -6 - rnd(i, 155) * 9, 0.07, 0.07, 0.07));
-    tiap(s => { if (!g.visible) return; const u = prog(s, 9);
-      const getar = Math.sin(clamp01(u * 1.4) * Math.PI);
-      kalender.rotation.z = Math.sin(s.t * 26) * 0.035 * getar;
-      kalender.position.x = 3.9 + Math.sin(s.t * 31) * 0.03 * getar;
-      lent.rotation.z = Math.sin(s.t * 1.4) * 0.08;
-      kunang.forEach((q, i) => { q.position.y += Math.sin(s.t * 2.2 + i * 1.7) * 0.004;
-        q.material.emissiveIntensity = 0.6 + Math.max(0, Math.sin(s.t * 2.6 + i * 2.3)) * 1.7; }); });
+  // N5 desa dulu ramai: banyak rumah jemuran, tanpa boneka
+  { const g = pr('setDesaDulu');
+    langit(g, ['#3a6ab0', '#8ab8e0', '#e0eef5', '#fff0c8']); matahari(g, 10, 10, -54, 1.9);
+    gunung(g); jalanKering(g, { tanah: '#4f7f3c', jalan: '#968c7a' });
+    rumah(g, -8, -15, 1.0, {}); rumah(g, 8.5, -16, 0.95, { dinding: '#d8c8b0' });
+    rumah(g, -13, -23, 0.85, { dinding: '#c8d4c0', jemuran: false }); rumah(g, 3, -26, 0.8, { dinding: '#e8d8c0', jemuran: false });
+    rumah(g, 13, -24, 0.8, { dinding: '#d0bfa8', jemuran: false });
+    sawah(g, -13, -19, 12, 8); sawah(g, 14, -20, 12, 8);
+    pohon(g, -5.5, -11, 1.15); pohon(g, 6, -12, 1.0, '#3a7a34'); tiangListrik(g, 5.8, -13, [11, -21]); burung(g, 8, 12);
   }
-  // S11 toko sepatu: papan, rak 3 tingkat warna-warni, etalase hitam mengilap, buku
-  { const g = pr('setTokoSepatu');
-    ruangan(g, { dinding: '#e8d8b8', lantai: '#b89a72', jendelaX: [-6.2], jendelaWarna: '#c8ecff', tirai: '#2e7ac8', karpet: '#c84a3a' });
-    lampuGantung(g, -3, 8.2, -8.5, 1.0, '#2e7ac8');
-    lampuGantung(g, 3.2, 8.2, -8.5, 1.0, '#c85a2e');
-    papanTeks(g, 0, 6.9, -14.6, 1.15, 'TOKO SEPATU\n& BUKU', '#7a1010', '#ffd92e', 0, 118);
-    // rak 3 tingkat penuh sepatu warna-warni
-    const rak = G(-1.2, 0, -12.4, g);
-    for (const sx of [-4.4, 4.4]) K(rak, 0.32, 5.6, 1.5, S('kayu', '#6e4a2c', 0.88), sx, 2.8, 0);
-    const warnaSepatu = ['#e02a4a', '#2e7ac8', '#57b84a', '#ffd92e', '#8a4ac8', '#ff8a3a', '#2e6a6a', '#ff8ac2'];
-    for (let t = 0; t < 3; t++) {
-      K(rak, 9.1, 0.24, 1.65, S('kayu', '#7a5230', 0.88), 0, 0.45 + t * 1.8, 0);
-      for (let i = 0; i < 6; i++) {
-        const sx = -3.65 + i * 1.46, c = warnaSepatu[(i + t * 3) % 8];
-        sepatu(rak, sx - 0.26, 0.58 + t * 1.8, 0.18, 0.92, c, 0.16, { ujung: '#ffffff' });
-        sepatu(rak, sx + 0.3, 0.58 + t * 1.8, 0.28, 0.92, c, 0.05, { ujung: '#ffffff' });
-        K(rak, 0.55, 0.34, 0.05, S('', '#fff3d6', 0.8), sx, 0.78 + t * 1.8, 0.86); // label harga
-      }
-    }
-    K(rak, 9.3, 0.3, 1.8, S('kayu', '#5e3d24', 0.88), 0, 5.75, 0);
-    for (let i = 0; i < 5; i++) // kotak sepatu di atas rak
-      K(rak, 1.25, 0.62, 1.0, S('', warnaSepatu[i % 8], 0.8), -3.4 + i * 1.7, 6.22, 0, [0, (rnd(i, 161) - 0.5) * 0.2, 0]);
-    // etalase kaca: sepatu hitam mengilap di alas merah
-    const etalase = G(4.6, 0, -9.2, g); etalase.rotation.y = -0.35;
-    K(etalase, 3.0, 1.5, 1.7, S('kayu', '#5e3d24', 0.85), 0, 0.75, 0);
-    K(etalase, 2.8, 0.18, 1.5, S('', '#a81e2e', 0.85), 0, 1.6, 0);
-    sepatu(etalase, -0.55, 1.7, 0.1, 1.35, '#14141c', 0.35, { kilap: true, sol: '#2a2a32', tali: '#3a3f47' });
-    sepatu(etalase, 0.75, 1.7, -0.25, 1.35, '#14141c', 0.15, { kilap: true, sol: '#2a2a32', tali: '#3a3f47' });
-    const kaca = K(etalase, 3.0, 1.7, 1.7, unik('#cfe8ff', 0.16, '#a8cce8', 0.25), 0, 2.55, 0);
-    kaca.castShadow = false;
-    for (const [ex, ez] of [[-1.48, -0.83], [1.48, -0.83], [-1.48, 0.83], [1.48, 0.83]])
-      K(etalase, 0.1, 1.75, 0.1, S('', '#c9973f', 0.35, { m: 0.6 }), ex, 2.55, ez);
-    K(etalase, 3.1, 0.14, 1.8, S('', '#c9973f', 0.35, { m: 0.6 }), 0, 3.45, 0);
-    const bintangKilau = bola(etalase, S('', '#ffffff', 0.25, { tr: 0.85, em: '#ffd92e', ei: 2 }), 0.1, 2.6, 0.9, 0.34, 0.34, 0.08);
-    // rak buku samping + meja kasir
-    const rakBuku = G(6.6, 0, -12.8, g); rakBuku.rotation.y = -0.25;
-    for (const sx of [-1.3, 1.3]) K(rakBuku, 0.26, 4.6, 1.1, S('kayu', '#6e4a2c', 0.88), sx, 2.3, 0);
-    for (let t = 0; t < 3; t++) {
-      K(rakBuku, 2.85, 0.2, 1.15, S('kayu', '#7a5230', 0.88), 0, 0.4 + t * 1.55, 0);
-      for (let i = 0; i < 6; i++)
-        K(rakBuku, 0.3, 1.05 + (i % 3) * 0.12, 0.72, S('', warnaSepatu[(i + t * 2) % 8], 0.75), -1.05 + i * 0.4, 0.98 + t * 1.55, 0.05, [0, 0, i === 5 ? -0.18 : 0]);
-    }
-    meja(g, -5.4, 0, -8.8, 1.15, 0.3);
-    buku(g, -5.8, 1.68, -8.7, 1.25, '#2e7ac8', 0.4);
-    buku(g, -5.05, 1.68, -9.0, 1.1, '#e02a4a', -0.2);
-    kaleng(g, -4.6, 0, -7.6, 1.0, 0.85);
-    potBunga(g, 6.4, 0, -8.2, 1.1, '#ff8ac2');
-    tiap(s => { if (!g.visible) return;
-      const p = 0.6 + Math.max(0, Math.sin(s.t * 3.4)) * 0.9;
-      bintangKilau.scale.set(0.34 * p, 0.34 * p, 0.08);
-      bintangKilau.rotation.z = s.t * 1.8; });
+  // N6 kebun benih + burung
+  { const g = pr('setKebunNagoro');
+    langit(g, ['#3a5a9a', '#7a9ac8', '#c8d8e8', '#ffe0b8']); matahari(g, -9, 8, -54, 1.9);
+    gunung(g); jalanKering(g, { tanah: '#5a6a34', jalan: '#8a7a5e' });
+    sawah(g, -8, -14, 14, 10); sawah(g, 10, -17, 13, 9);
+    rumah(g, 9.5, -19, 0.9, { dinding: '#e8dcc8', jemuran: false });
+    pohon(g, -7, -11, 1.25); pohon(g, 7.5, -12, 1.0, '#3a7a34');
+    pagarBambu(g, -6.5, -8.5, 10, 0.2); pagarBambu(g, 6.8, -9, 9, -0.25);
+    ayam(g, -3.2, -6.5, 0.8, '#f2e8d8', 0.7); burung(g, 10, 9);
   }
-  // S12 aula panggung: tirai merah, spanduk, mikrofon, sorot, pintu bercahaya kanan
-  { const g = pr('setAulaPanggung');
-    ruangan(g, { dinding: '#5e4630', lantai: '#7a5230', jendela: false });
-    const panggung = K(g, 17, 0.9, 7.5, S('kayu', '#8a5f34', 0.85), 0, 0.45, -11.5);
-    panggung.material.userData.lantai = 1;
-    for (let i = 0; i < 5; i++) K(g, 17, 0.05, 0.14, S('', '#5e3d24', 0.85), 0, 0.92, -14.4 + i * 1.5);
-    K(g, 17, 0.55, 0.3, S('', '#a81e2e', 0.85), 0, 0.62, -7.85); // bibir panggung
-    for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) // tangga samping
-      K(g, 1.6, 0.3, 0.85, S('kayu', '#7a5230', 0.88), sx * 8.6, 0.15 + i * 0.3, -8.6 + i * 0.55);
-    // tirai merah bergelombang kiri-kanan + valance atas
-    const tirai = [];
-    for (const sx of [-1, 1]) {
-      const lap = G(sx * 6.9, 0, -14.2, g);
-      for (let i = 0; i < 6; i++)
-        bola(lap, S('', i % 2 ? '#a81e2e' : '#c82a3a', 0.92), sx * i * 0.42, 4.6, Math.sin(i * 1.4) * 0.22, 0.34, 4.4, 0.34);
-      K(lap, 0.5, 0.5, 0.6, S('', '#ffd92e', 0.5, { m: 0.4 }), sx * 0.2, 1.6, 0.4); // pengikat emas
-      tirai.push(lap);
-    }
-    for (let i = 0; i < 17; i++)
-      bola(g, S('', i % 2 ? '#a81e2e' : '#c82a3a', 0.92), -7.2 + i * 0.9, 8.6 - Math.abs(Math.sin(i * 0.9)) * 0.35, -14.1, 0.52, 0.95, 0.4);
-    K(g, 16.5, 0.5, 0.5, S('', '#7a1010', 0.9), 0, 9.35, -14.1);
-    // latar panggung + spanduk
-    K(g, 11.5, 7.6, 0.35, S('', '#2a3a5e', 0.92), 0, 4.7, -14.55);
-    for (let i = 0; i < 22; i++)
-      bola(g, S('', '#ffd92e', 0.35, { em: '#ffb92e', ei: 1.2 }), (rnd(i, 171) - 0.5) * 10.5, 1.6 + rnd(i, 172) * 6.4, -14.3, 0.09, 0.09, 0.09);
-    papanTeks(g, 0, 7.55, -14.25, 1.3, 'PENTAS SEKOLAH', '#fff6e0', '#a81e2e', 0, 140);
-    // mikrofon berdiri tengah panggung
-    const mic = G(0, 0.9, -10.6, g);
-    add(cy(0.5, 0.58, 0.14, 22), S('', '#2a2a32', 0.5, { m: 0.5 }), 0, 0.07, 0, mic);
-    add(cy(0.045, 0.045, 3.1, 10), S('', '#3a3f47', 0.4, { m: 0.6 }), 0, 1.65, 0, mic, [0, 0, 0.06]);
-    bola(mic, S('', '#23232e', 0.55), -0.2, 3.35, 0, 0.3, 0.42, 0.3);
-    add(tor(0.3, 0.04, Math.PI * 2, 22), S('', '#c9973f', 0.35, { m: 0.6 }), -0.2, 3.28, 0, mic, [Math.PI / 2.4, 0, 0]);
-    tali(g, [0.05, 1.0, -10.6], [1.4, 0.95, -9.2], 0.03, '#1c1b20');
-    tali(g, [1.4, 0.95, -9.2], [2.8, 0.95, -9.8], 0.03, '#1c1b20');
-    // sorot lampu dari atas
-    const sorot = [];
-    for (const [sx, c] of [[-3.6, '#ffd98a'], [0, '#fff0b8'], [3.6, '#ffb8d8']]) {
-      const berkas = add(cy(0.35, 2.1, 8.6, 24), unik(c, 0.13, c, 0.9), sx * 0.72, 5.1, -11.3, g, [0.1, 0, sx * 0.055]);
-      berkas.castShadow = false; sorot.push(berkas);
-      add(cy(0.3, 0.42, 0.7, 16), S('', '#2a2a32', 0.5, { m: 0.5 }), sx, 9.35, -11.8, g, [0.35, 0, 0]);
-      bola(g, S('', c, 0.3, { em: c, ei: 2.2 }), sx, 9.05, -11.62, 0.26, 0.26, 0.26);
-      bola(g, S('', c, 0.4, { tr: 0.4, em: c, ei: 1.1 }), sx * 0.55, 0.96, -10.9, 1.5, 0.08, 1.1);
-    }
-    // pintu bercahaya di kanan panggung
-    const pintu = G(7.6, 0.9, -13.9, g); pintu.rotation.y = -0.22;
-    K(pintu, 1.9, 4.3, 0.24, S('kayu', '#5e4030', 0.88), 0, 2.15, 0);
-    K(pintu, 1.55, 3.95, 0.14, S('', '#ffe9b8', 0.3, { em: '#ffd98a', ei: 1.9 }), 0, 2.1, 0.1);
-    const daunPintu = K(pintu, 1.45, 3.85, 0.1, S('kayu', '#8a5f34', 0.88), -0.72, 2.05, 0.32, [0, -0.85, 0]);
-    daunPintu.castShadow = false;
-    const cahayaPintu = add(cy(0.5, 1.9, 5.2, 22), unik('#ffe9b8', 0.14, '#ffd98a', 1), 6.2, 2.6, -12.2, g, [0.5, 0, 1.05]);
-    cahayaPintu.castShadow = false;
-    for (const sx of [-1, 1]) { // pot bunga tepi panggung
-      potBunga(g, sx * 5.6, 0.9, -8.6, 1.15, '#ff5a7a');
-      potBunga(g, sx * 7.3, 0.9, -8.8, 0.95, '#ffd92e');
-    }
-    tiap(s => { if (!g.visible) return;
-      tirai.forEach((lap, i) => { lap.rotation.z = Math.sin(s.t * 0.9 + i * 2.4) * 0.014; });
-      sorot.forEach((b, i) => { b.material.opacity = 0.11 + Math.max(0, Math.sin(s.t * 1.6 + i * 2.1)) * 0.07; });
-      mic.rotation.z = Math.sin(s.t * 1.3) * 0.012; });
+  // N7 boneka pertama di kebun (pakaian ayah, topi)
+  { const g = pr('setBonekaPertama');
+    langit(g, ['#4a6aa8', '#9ab8d8', '#e8e0c8', '#ffd9a8']); matahari(g, 9, 7.5, -54, 2.0);
+    gunung(g); jalanKering(g, { tanah: '#556832', jalan: '#8a7a5e' });
+    sawah(g, -9, -15, 14, 10); sawah(g, 11, -18, 12, 9);
+    boneka(g, 2.2, -8.5, 1.05, '#5a6a8a', { topi: '#e8d8a8', celana: '#4a4038', ry: -0.2 });
+    rumah(g, -9.5, -18, 0.9, { dinding: '#e8dcc8', jemuran: false });
+    pohon(g, -6.5, -11.5, 1.2); pohon(g, 8, -12.5, 1.05, '#3a7a34'); pagarBambu(g, -6.8, -8.8, 9, 0.25); burung(g, 5, 11);
   }
-  // S13 aula kursi penonton + spanduk JUARA + piala berputar + confetti
-  { const g = pr('setAulaKursi');
-    ruangan(g, { dinding: '#6a5240', lantai: '#7a5230', jendelaX: [-6.4, 6.4], jendelaWarna: '#ffe0b8', tirai: '#a81e2e' });
-    lampuGantung(g, -3.4, 8.2, -8, 1.0, '#c85a2e');
-    lampuGantung(g, 3.4, 8.2, -8, 1.0, '#c85a2e');
-    papanTeks(g, 0, 7.3, -14.6, 1.25, 'JUARA', '#a81e2e', '#ffd92e', 0, 210);
-    for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) // tirai samping
-      bola(g, S('', i % 2 ? '#a81e2e' : '#c82a3a', 0.92), sx * (7.6 + i * 0.36), 4.4, -14.3, 0.3, 4.3, 0.3);
-    // deretan kursi penonton
-    const warnaKursi = ['#2e5aa8', '#a81e2e', '#2e6a6a', '#8a5a2e'];
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) {
-      if (r === 0 && i >= 3 && i <= 3) continue; // lorong tengah depan
-      kursi(g, -5.4 + i * 1.8 + (r % 2) * 0.4, r * 0.34, -8.2 - r * 2.1, 1.12, Math.PI + (rnd(i + r * 7, 181) - 0.5) * 0.14, warnaKursi[(i + r) % 4]);
-      K(g, 1.9, 0.34, 1.7, S('kayu', '#6e4a2c', 0.9), -5.4 + i * 1.8 + (r % 2) * 0.4, r * 0.34 - 0.17, -8.2 - r * 2.1);
-    }
-    // piala emas berputar di meja tengah depan
-    meja(g, 0, 0, -6.2, 0.95);
-    K(g, 2.2, 0.09, 1.3, S('', '#a81e2e', 0.9), 0, 1.42, -6.2);
-    const piala = G(0, 1.47, -6.2, g);
-    add(cy(0.42, 0.5, 0.22, 22), S('', '#8a5f34', 0.5, { m: 0.4 }), 0, 0.11, 0, piala);
-    add(cy(0.13, 0.2, 0.55, 16), S('', '#ffd92e', 0.25, { m: 0.8, em: '#c9973f', ei: 0.5 }), 0, 0.48, 0, piala);
-    add(cy(0.78, 0.3, 1.05, 26), S('', '#ffd92e', 0.22, { m: 0.85, em: '#ffb92e', ei: 0.55 }), 0, 1.28, 0, piala);
-    add(tor(0.78, 0.07, Math.PI * 2, 30), S('', '#fff0b8', 0.25, { m: 0.8, em: '#ffd92e', ei: 0.7 }), 0, 1.82, 0, piala, [Math.PI / 2, 0, 0]);
-    for (const sx of [-1, 1])
-      add(tor(0.42, 0.075, Math.PI, 24), S('', '#ffd92e', 0.25, { m: 0.85, em: '#c9973f', ei: 0.5 }), sx * 0.82, 1.35, 0, piala, [0, 0, sx * Math.PI / 2]);
-    bola(piala, S('', '#e02a4a', 0.3, { em: '#e02a4a', ei: 0.8 }), 0, 1.3, 0.62, 0.17, 0.17, 0.1);
-    bola(g, S('', '#ffd92e', 0.3, { tr: 0.1, em: '#ffb92e', ei: 0.55 }), 0, 2.9, -6.2, 0.85, 0.85, 0.85);
-    // confetti jatuh
-    const confetti = [];
-    const warnaConfetti = ['#e02a4a', '#ffd92e', '#2e7ac8', '#57b84a', '#ff8ac2', '#ff8a3a'];
-    for (let i = 0; i < 70; i++) {
-      const q = K(g, 0.2, 0.28, 0.03, S('', warnaConfetti[i % 6], 0.6, { ds: 1 }),
-        (rnd(i, 182) - 0.5) * 15, rnd(i, 183) * 9, -5.5 - rnd(i, 184) * 8);
-      q.castShadow = false;
-      confetti.push([q, q.position.x, q.position.y, i]);
-    }
-    potBunga(g, -6.8, 0, -6.6, 1.15, '#ff5a7a'); potBunga(g, 6.8, 0, -6.6, 1.15, '#ffd92e');
-    tiap(s => { if (!g.visible) return;
-      piala.rotation.y = s.t * 1.5;
-      piala.position.y = 1.47 + Math.sin(s.t * 2.2) * 0.07;
-      for (const [q, x0, y0, i] of confetti) {
-        const yy = ((y0 - s.t * (1.1 + (i % 5) * 0.16)) % 9.5 + 9.5) % 9.5;
-        q.position.y = yy + 0.2;
-        q.position.x = x0 + Math.sin(s.t * 2.4 + i * 1.3) * 0.45;
-        q.rotation.set(s.t * (2 + (i % 4)) + i, s.t * 1.7 + i * 0.7, i);
-      } });
+  // N8 tetangga boneka berjejer di jalan
+  { const g = pr('setTetanggaNagoro');
+    langit(g, ['#3a5a9a', '#8ab0d8', '#d8e8f0', '#ffe8c8']); matahari(g, 10, 9.5, -54, 1.8);
+    gunung(g); jalanKering(g, { tanah: '#45753a', jalan: '#8a8578' }); sungai(g, -10, -4, -0.45);
+    const w = ['#c85a7a','#5a7ac8','#e8a83a','#6aa85a','#9a6ac8','#c86a4a'];
+    for (let i = 0; i < 6; i++) boneka(g, 2.1 + (i % 3) * 1.75, -7.2 - Math.floor(i / 3) * 3.0, 0.95, w[i],
+      { ry: -0.3 + i * 0.12, topi: i % 2 ? '#e8d8a8' : null, kerudung: i % 3 === 0 ? '#d88aa8' : null });
+    rumah(g, -8.5, -17, 0.95, { dinding: '#e8dcc8', jemuran: false }); pohon(g, -6, -12, 1.15); pohon(g, 11, -14, 1.1, '#3a7a34');
+    tiangListrik(g, -5.8, -13, [-11, -21]); burung(g, 6, 12);
   }
-  // S14 teras senja: kaleng, celengan ayam, koin tumpah, sepatu di bangku semir
-  { const g = pr('setTerasSenja');
-    langit(g, ['#4a3a6a', '#a85a6a', '#e8763a', '#ffb84a']);
-    matahari(g, -10.5, 5.2, -54, 2.4);
-    gunung(g, { lapis: [['#5a4a7a', -52, 14], ['#46586a', -44, 11], ['#2e4a38', -36, 8]] });
-    jalanBasah(g, { tanah: '#3f6034', jalan: '#5e4230', kilau: '#ff9a3a', genangan: 7 });
-    rumah(g, 0.5, -16.5, 1.3, { jemuranX: 6.2 });
-    rumah(g, -12.5, -21, 0.9, { dinding: '#b8c8b0', jemuran: false });
-    pohon(g, -7.4, -11.5, 1.15); pohon(g, 7.8, -12, 1.05);
-    pisang(g, 10.8, -10.5, 0.95); pisang(g, -10.8, -10.5, 1.0);
-    pagarBambu(g, -6.6, -8.6, 8, 0.3); pagarBambu(g, 7.2, -8.8, 8, -0.3);
-    tiangListrik(g, 5.9, -13.5, [11.8, -21]); tiangListrik(g, 11.8, -21, null);
-    burung(g, 6, 11.5);
-    // bangku semir + sepatu hitam mengilap
-    const bangku = G(2.9, 0, -8.4, g); bangku.rotation.y = -0.3;
-    K(bangku, 2.5, 0.22, 1.15, S('kayu', '#7a5230', 0.88), 0, 0.95, 0);
-    for (const [lx, lz] of [[-1.05, -0.42], [1.05, -0.42], [-1.05, 0.42], [1.05, 0.42]])
-      add(cy(0.09, 0.11, 0.95, 10), S('kayu', '#5e3d24', 0.88), lx, 0.47, lz, bangku);
-    K(bangku, 0.85, 0.5, 0.85, S('kayu', '#6e4a2c', 0.88), -0.55, 1.32, 0, [0, 0, 0.18]); // sandaran kaki miring
-    sepatu(bangku, -0.5, 1.62, 0, 1.3, '#14141c', 0.2, { kilap: true, sol: '#2a2a32', tali: '#3a3f47' });
-    sepatu(bangku, 0.85, 1.06, 0.15, 1.3, '#14141c', -0.15, { kilap: true, sol: '#2a2a32', tali: '#3a3f47' });
-    const sikat = G(0.35, 1.12, -0.42, bangku); sikat.rotation.y = 0.7;
-    K(sikat, 0.62, 0.14, 0.26, S('kayu', '#9a713f', 0.85), 0, 0.16, 0);
-    for (let i = 0; i < 6; i++) K(sikat, 0.07, 0.16, 0.22, S('', '#3a2a1a', 0.95), -0.25 + i * 0.1, 0.02, 0);
-    add(cy(0.24, 0.24, 0.16, 20), S('', '#2a2a32', 0.4), -1.0, 1.14, -0.35, bangku); // kaleng semir
-    bola(bangku, S('', '#14141c', 0.2), -1.0, 1.23, -0.35, 0.2, 0.05, 0.2);
-    bola(bangku, S('', '#f2e8d8', 0.92), 0.95, 1.12, -0.4, 0.34, 0.13, 0.28); // kain lap
-    // kaleng sekolah + celengan ayam + koin tumpah
-    kaleng(g, -2.7, 0, -8.2, 1.3, 0.9);
-    const celengan = G(-4.3, 0, -8.7, g); celengan.rotation.y = 0.6;
-    bola(celengan, S('', '#e88a3a', 0.45), 0, 0.62, 0, 0.72, 0.62, 0.58);
-    bola(celengan, S('', '#e88a3a', 0.45), 0.62, 0.95, 0, 0.34, 0.34, 0.32);
-    add(cy(0.01, 0.13, 0.34, 10), S('', '#ffd92e', 0.55), 0.98, 0.9, 0, celengan, [0, 0, -Math.PI / 2]);
-    for (let i = 0; i < 3; i++) bola(celengan, S('', '#e02a2a', 0.55), 0.52 + i * 0.13, 1.3, 0, 0.1, 0.14, 0.06);
-    bola(celengan, S('', '#1c1b20', 0.4), 0.8, 1.02, 0.26, 0.06, 0.06, 0.06);
-    for (let i = 0; i < 4; i++) bola(celengan, S('', '#c86a2e', 0.5), -0.72, 0.92 + i * 0.13, (i - 1.5) * 0.14, 0.5, 0.14, 0.1, [0, 0, 0.8]);
-    K(celengan, 0.5, 0.06, 0.12, S('', '#8a4a1e', 0.6), 0, 1.26, 0); // lubang koin
-    koin(celengan, 0, 1.48, 0, 1.0, [0.2, 0, 0.15]);
-    for (const [lx, lz] of [[-0.35, -0.3], [0.4, -0.3], [-0.35, 0.3], [0.4, 0.3]])
-      add(cy(0.07, 0.09, 0.32, 10), S('', '#c86a2e', 0.6), lx, 0.16, lz, celengan);
-    const koinTumpah = [];
-    for (let i = 0; i < 16; i++) {
-      const k = koin(g, -3.5 + (rnd(i, 191) - 0.5) * 2.6, 0.1 + rnd(i, 192) * 0.12, -7.2 + (rnd(i, 193) - 0.5) * 1.3, 1.15);
-      koinTumpah.push(k);
-    }
-    ayam(g, 5.4, -6.2, 0.9, '#f2e8d8', -0.8);
-    ayam(g, -5.8, -6.0, 0.65, '#ffd92e', 1.4);
-    const lent = lampuGantung(g, 0.5, 5.1, -10.9, 0.85, '#8a4a2e');
-    tiap(s => { if (!g.visible) return;
-      lent.rotation.z = Math.sin(s.t * 1.3) * 0.07;
-      celengan.rotation.z = Math.sin(s.t * 2.1) * 0.02;
-      koinTumpah.forEach((k, i) => { k.position.y = 0.1 + Math.max(0, Math.sin(s.t * 3 + i * 1.6)) * 0.05; }); });
+  // N9 sekolah luar: gedung + boneka di halaman
+  { const g = pr('setSekolahNagoro');
+    langit(g, ['#4a5a8a', '#8a9ac0', '#d8d8e0', '#f0d8b8']); matahari(g, -10, 8, -54, 1.7);
+    gunung(g); jalanKering(g, { tanah: '#4a7038', jalan: '#8a8578' });
+    rumah(g, 1.5, -19, 1.45, { dinding: '#e0d4bc', atap: '#5a6a7a', jemuran: false });
+    boneka(g, 3.4, -9, 0.8, '#c85a7a', { kerudung: '#f0e0e8', ry: -0.2 });
+    boneka(g, 5.0, -10.5, 0.75, '#5a7ac8', { topi: '#ffd92e', ry: 0.25 });
+    boneka(g, -4.8, -10, 0.85, '#6aa85a', { topi: '#e8d8a8', ry: 0.3 });
+    pohon(g, -7, -12, 1.3); pohon(g, 9, -13, 1.15, '#3a7a34'); pagarBambu(g, -7, -8.6, 10, 0.15); burung(g, 4, 11);
   }
-  // S15 teras hangat: rumah, lentera goyang, bunga-bunga
-  { const g = pr('setTerasHangat');
-    langit(g, ['#3a4a7a', '#8a5a7a', '#e88a4a', '#ffc46a']);
-    matahari(g, 11, 6.4, -54, 2.2);
-    gunung(g, { lapis: [['#5a5a8a', -52, 14], ['#46607a', -44, 11], ['#33523e', -36, 8]] });
-    jalanBasah(g, { tanah: '#47703a', jalan: '#6a4a30', kilau: '#ffb84a', genangan: 6 });
-    rumah(g, 0, -16.5, 1.32, { jemuranX: 5.8 });
-    rumah(g, -12.5, -21, 0.9, { dinding: '#d8b890', jemuran: false });
-    rumah(g, 12.8, -22, 0.85, { dinding: '#b8c8b0', jemuran: false });
-    pohon(g, -7.4, -11.5, 1.15); pohon(g, 7.8, -12, 1.05);
-    pisang(g, -10.8, -10.5, 1.0); pisang(g, 10.8, -10.5, 0.95);
-    pagarBambu(g, -6.6, -8.6, 8, 0.3); pagarBambu(g, 7.2, -8.8, 8, -0.3);
-    tiangListrik(g, 5.9, -13.5, [11.8, -21]); tiangListrik(g, 11.8, -21, null);
-    burung(g, 7, 11);
-    // lentera kertas goyang di teras
-    const lentera = [];
-    tali(g, [-4.6, 4.9, -10.7], [4.6, 4.9, -10.7], 0.025, '#2a2118');
-    const warnaLentera = ['#ff8a3a', '#ffd92e', '#ff5a7a', '#57b8e8', '#ff8a3a'];
-    for (let i = 0; i < 5; i++) {
-      const q = G(-3.7 + i * 1.85, 4.9, -10.7, g);
-      add(cy(0.025, 0.025, 0.55, 8), S('', '#2a2118', 0.8), 0, -0.27, 0, q);
-      const badanMat = unik(warnaLentera[i], 0.92, warnaLentera[i], 1.15);
-      const badan = add(sp(0.46, 22), badanMat, 0, -1.0, 0, q);
-      badan.scale.set(1, 0.82, 1); badan.castShadow = false;
-      for (let j = 0; j < 3; j++) add(tor(0.44 - Math.abs(j - 1) * 0.09, 0.022, Math.PI * 2, 24),
-        S('', '#fff3d6', 0.6), 0, -1.0 + (j - 1) * 0.24, 0, q, [Math.PI / 2, 0, 0]);
-      add(cy(0.2, 0.2, 0.12, 14), S('', '#8a4a2e', 0.6), 0, -0.6, 0, q);
-      add(cy(0.03, 0.09, 0.5, 10), S('', '#e02a4a', 0.7), 0, -1.62, 0, q); // rumbai
-      q.userData.mat = badanMat;
-      lentera.push(q);
-    }
-    // taman bunga depan teras
-    for (let i = 0; i < 12; i++) {
-      const fx = -5.5 + i * 1.0 + (rnd(i, 201) - 0.5) * 0.4, fz = -7.6 - (i % 3) * 0.55;
-      if (Math.abs(fx) < 1.6) continue;
-      potBunga(g, fx, 0, fz, 0.85 + (i % 3) * 0.14, ['#ff5a7a', '#ffd92e', '#ff8ac2', '#ff8a3a'][i % 4]);
-    }
-    kaleng(g, 3.1, 0, -8.3, 1.15, 0.95);
-    payung(g, -3.4, 1.8, -9.4, 1.1, '#ffd92e', { tertutup: true, rz: -0.3 });
-    ayam(g, 5.2, -6.0, 0.85, '#c87a3a', -0.9);
-    ayam(g, -4.9, -5.8, 0.6, '#ffd92e', 1.2);
-    tiap(s => { if (!g.visible) return;
-      lentera.forEach((q, i) => { q.rotation.z = Math.sin(s.t * 1.45 + i * 1.15) * 0.13;
-        q.rotation.x = Math.sin(s.t * 1.1 + i * 0.8) * 0.07;
-        q.userData.mat.emissiveIntensity = 1.05 + Math.sin(s.t * 7 + i * 2.4) * 0.22; }); });
+  // N10 kelas boneka murid+guru
+  { const g = pr('setKelasNagoro');
+    ruangan(g, { dinding: '#c8b490', lantai: '#9a7648', jendelaWarna: '#ffe0a8', tirai: '#7a9a6a' });
+    papanTeks(g, 0, 5.6, -14.4, 1.15, 'NAGORO', '#2e4a3a', '#ffffff');
+    meja(g, 2.8, 0, -8.5, 0.95, 0.1); meja(g, -3.4, 0, -9.5, 0.9, -0.08); meja(g, 0.2, 0, -11.5, 0.85, 0.05);
+    kursi(g, 2.8, 0, -7.2, 0.9, 3.14); kursi(g, -3.4, 0, -8.2, 0.85, 3.0);
+    boneka(g, 3.7, -7.0, 0.85, '#c85a7a', { y: 0.6, duduk: true, kerudung: '#f0e0e8' });
+    boneka(g, -4.3, -7.8, 0.82, '#5a7ac8', { y: 0.58, duduk: true, topi: '#ffd92e' });
+    boneka(g, 1.6, -12.2, 1.0, '#4a5a7a', { topi: '#e8d8a8' });
+    lampuGantung(g, 0, 8.2, -8, 0.9, '#5a7a5a');
   }
-  // S16 callback fajar: desa fajar + payung kuning besar atas tengah
-  { const g = pr('setCallbackFajar');
-    desaFajar(g);
-    const payungBesar = payung(g, 0, 4.7, -7.2, 1.35, '#ffd92e', { rz: 0.06 });
-    const kilau = bola(g, S('', '#ffd92e', 0.3, { tr: 0.22, em: '#ffb92e', ei: 1.1 }), 0, 4.9, -7.2, 3.4, 1.1, 1.2);
-    tiap(s => { if (!g.visible) return;
-      payungBesar.rotation.z = 0.06 + Math.sin(s.t * 1.5) * 0.045;
-      payungBesar.position.y = 4.35 + Math.sin(s.t * 1.9) * 0.08;
-      const p = 1 + Math.sin(s.t * 2.6) * 0.12;
-      kilau.scale.set(3.4 * p, 1.1 * p, 1.2); });
-  }
-
-  // Pasar pagi: lapak sayur berpayung warna, keranjang, timbangan, papan PASAR PAGI
-  { const g = pr('setPasar');
-    langit(g, ['#5a7fd8', '#a8c8e8', '#ffd9a8', '#ffb84a']);
-    matahari(g, 11, 8.5, -54, 2.1);
-    gunung(g);
-    jalanBasah(g, { tanah: '#6a7a4a', jalan: '#8a6a48', kilau: '#ffd9a8', genangan: 3 });
-    papanTeks(g, 0, 7.6, -15.5, 1.25, 'PASAR PAGI', '#14532d', '#ffd92e', 0, 150);
-    const lapak = (x, z, warna, sayur) => {
-      const q = G(x, 0, z, g);
-      meja(q, 0, 0, 0, 1.5, 0);
-      for (const sx of [-1, 1]) add(cy(0.06, 0.07, 3.4, 10), S('kayu', '#6e4a2c', 0.88), sx * 1.9, 1.7, -0.5, q);
-      const atap = K(q, 4.6, 0.16, 2.6, S('', warna, 0.85), 0, 3.55, 0, [0.16, 0, 0.03]);
-      atap.castShadow = false;
-      for (let i = 0; i < 4; i++) K(q, 0.55, 0.17, 2.62, S('', '#fff6e0', 0.85), -1.7 + i * 1.13, 3.57, 0, [0.16, 0, 0.03]);
-      for (let i = 0; i < 5; i++) { // keranjang sayur di meja
-        const kx = -1.6 + i * 0.8;
-        add(cy(0.38, 0.29, 0.46, 14), S('', '#b98a52', 0.9), kx, 2.28, 0.35, q);
-        for (let j = 0; j < 5; j++) bola(q, S('', sayur[(i + j) % sayur.length], 0.8),
-          kx + (rnd(i * 7 + j, 301) - 0.5) * 0.44, 2.6 + rnd(j, 302) * 0.18, 0.35 + (rnd(j, 303) - 0.5) * 0.32, 0.2, 0.17, 0.2);
-      }
-      for (let i = 0; i < 3; i++) { // karung di tanah
-        bola(q, S('', ['#c8b890', '#b8a878', '#d8c8a0'][i], 0.92), -1.5 + i * 1.5, 0.42, 1.15, 0.55, 0.46, 0.5);
-        bola(q, S('', sayur[i % sayur.length], 0.85), -1.5 + i * 1.5, 0.86, 1.15, 0.4, 0.2, 0.38);
-      }
-      return q;
-    };
-    lapak(-5.6, -11.5, '#e02a4a', ['#57b84a', '#ff8a3a', '#e02a2a', '#7ac74f']);
-    lapak(0.2, -13.5, '#2e7ac8', ['#ff8a3a', '#ffd92e', '#57b84a', '#ff5a7a']);
-    lapak(5.9, -11.5, '#57b84a', ['#e02a2a', '#7ac74f', '#ffb84a', '#3f9a3a']);
-    // timbangan gantung tengah
-    const tim = G(3.4, 0, -8.6, g);
-    add(cy(0.05, 0.06, 2.6, 10), S('kayu', '#6e4a2c', 0.88), 0, 1.3, 0, tim);
-    K(tim, 1.7, 0.09, 0.09, S('', '#8a93a8', 0.5), 0, 2.55, 0);
-    for (const sx of [-1, 1]) {
-      tali(tim, [sx * 0.8, 2.55, 0], [sx * 0.8, 1.95, 0], 0.018, '#3a3a42');
-      add(cy(0.42, 0.3, 0.14, 18), S('', '#c9973f', 0.4, { m: 0.55 }), sx * 0.8, 1.9, 0, tim);
-    }
-    bola(tim, S('', '#ff8a3a', 0.8), -0.8, 2.05, 0, 0.3, 0.2, 0.3);
-    pohon(g, -8.6, -10, 1.05); pohon(g, 9.2, -10.5, 1.1);
-    ayam(g, -3.6, -6.0, 0.85, '#f2e8d8', 0.8);
-    burung(g, 6, 11.5);
-    tiap(s => { if (!g.visible) return; tim.rotation.z = Math.sin(s.t * 1.6) * 0.04; });
-  }
-  // Sumur pagi: cincin sumur batu, tiang + katrol + tali + ember air, genangan, pisang
-  { const g = pr('setSumur');
-    langit(g, ['#3a5a8a', '#8a7a9a', '#e88a4a', '#ffc46a']);
-    matahari(g, -10, 6.2, -54, 2.1);
-    gunung(g);
-    jalanBasah(g, { tanah: '#4a6a34', jalan: '#6a4a30', genangan: 9 });
-    sawah(g, 13, -20, 14, 10);
-    rumah(g, -8.6, -16, 1.0, { jemuranX: -9.4 });
-    rumah(g, 9.4, -19, 0.88, { dinding: '#b8c8b0', jemuran: false });
-    pohon(g, -6.2, -11, 1.1); pisang(g, 7.2, -10, 1.0); pisang(g, -11, -10.5, 0.95);
-    pagarBambu(g, -7, -8.4, 8, 0.28); pagarBambu(g, 7.6, -9, 8, -0.28);
-    const sumur = G(2.2, 0, -9.8, g);
-    add(cy(1.25, 1.4, 1.15, 26), S('', '#8a8a92', 0.9), 0, 0.57, 0, sumur);
-    add(cy(1.05, 1.05, 0.2, 26), S('', '#2a4a6a', 0.25, { em: '#3a6a9a', ei: 0.35 }), 0, 1.08, 0, sumur); // air gelap
-    add(tor(1.28, 0.13, Math.PI * 2, 30), S('', '#6e6e78', 0.88), 0, 1.16, 0, sumur, [Math.PI / 2, 0, 0]);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2;
-      bola(sumur, S('', i % 2 ? '#7a7a84' : '#9a9aa2', 0.92), Math.cos(a) * 1.32, 0.35 + (i % 3) * 0.3, Math.sin(a) * 1.32, 0.3, 0.24, 0.3); }
-    for (const sx of [-1, 1]) add(cy(0.09, 0.11, 3.6, 12), S('kayu', '#6e4a2c', 0.88), sx * 1.55, 1.8, 0, sumur);
-    K(sumur, 3.7, 0.18, 1.9, S('', '#a83a3a', 0.85), 0, 3.78, 0, [0.14, 0, 0.02]); // atap sumur
-    K(sumur, 3.7, 0.14, 0.5, S('', '#fff6e0', 0.85), 0, 3.86, -0.55, [0.14, 0, 0.02]);
-    const katrol = G(0, 3.25, 0, sumur);
-    add(cy(0.3, 0.3, 0.16, 20), S('kayu', '#8a6238', 0.85), 0, 0, 0, katrol, [Math.PI / 2, 0, 0]);
-    const ember = G(0, 0, 0, sumur);
-    tali(ember, [0, 3.25, 0], [0, 1.85, 0], 0.028, '#4a3a28');
-    add(cy(0.46, 0.36, 0.72, 20), S('', '#2e6a8a', 0.55, { m: 0.25 }), 0, 1.45, 0, ember);
-    add(cy(0.42, 0.42, 0.1, 20), S('', '#7ac8e8', 0.2, { em: '#5aa8d8', ei: 0.4 }), 0, 1.78, 0, ember); // air ember
-    add(tor(0.44, 0.035, Math.PI, 20), S('', '#3a3a42', 0.6), 0, 1.82, 0, ember, [0, 0, 0]);
-    // ember kedua + gayung di tanah
-    add(cy(0.5, 0.4, 0.78, 20), S('', '#c84a3a', 0.6), -2.6, 0.39, 1.2, sumur);
-    add(cy(0.46, 0.46, 0.1, 20), S('', '#7ac8e8', 0.2, { em: '#5aa8d8', ei: 0.4 }), -2.6, 0.74, 1.2, sumur);
-    ayam(g, -4.2, -6.2, 0.9, '#c87a3a', -0.7);
-    burung(g, 6, 11);
-    tiap(s => { if (!g.visible) return;
-      ember.position.y = Math.sin(s.t * 1.15) * 0.16;
-      katrol.rotation.z = Math.sin(s.t * 1.15) * 0.35; });
-  }
-  // THUMB Ibu: desa fajar + kaleng sekolah, tanpa payung kuning
-  { const g = pr('setThumbIbu');
-    desaFajar(g, { matahariX: 8.5 });
-    kaleng(g, -3.6, 0, -7.4, 1.5, 0.9);
-    for (let i = 0; i < 5; i++) koin(g, -3.6 + (rnd(i, 211) - 0.5) * 1.8, 0.12, -6.4 + rnd(i, 212) * 0.6, 1.2);
-    potBunga(g, 3.9, 0, -7.8, 1.15, '#ff8ac2');
-    potBunga(g, -5.2, 0, -8.4, 0.95, '#ff5a7a');
-  }
-  // THUMB desa fajar patokan
-  { const g = pr('setThumbBapak');
-    desaFajar(g, { matahariX: 8.5 });
-    payung(g, 3.4, 3.9, -8.2, 1.35, '#ffd92e', { rz: 0.18 });
-    kaleng(g, -3.6, 0, -7.4, 1.5, 0.9);
-    for (let i = 0; i < 5; i++) koin(g, -3.6 + (rnd(i, 211) - 0.5) * 1.8, 0.12, -6.4 + rnd(i, 212) * 0.6, 1.2);
+  // N11 kelas senja hening
+  { const g = pr('setKelasSenja');
+    ruangan(g, { dinding: '#b89a78', lantai: '#8a6844', jendelaWarna: '#ff9a5a', tirai: '#a85a6a' });
+    papanTeks(g, 0, 5.6, -14.4, 1.15, 'NAGORO', '#2e3a4a', '#ffe0b8');
+    meja(g, 2.8, 0, -8.5, 0.95, 0.1); meja(g, -3.4, 0, -9.5, 0.9, -0.08);
+    kursi(g, 2.8, 0, -7.2, 0.9, 3.14); kursi(g, -3.4, 0, -8.2, 0.85, 3.0);
+    boneka(g, 3.7, -7.0, 0.85, '#c85a7a', { y: 0.6, duduk: true, kerudung: '#f0e0e8' });
+    boneka(g, -4.3, -7.8, 0.82, '#5a7ac8', { y: 0.58, duduk: true, topi: '#ffd92e' });
+    lampuGantung(g, 0, 8.2, -8, 0.9, '#7a5a4a');
   }
 }
